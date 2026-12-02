@@ -31,7 +31,9 @@ def leer_viajes(ruta):
     viajes = pd.read_csv(ruta)
     viajes["semana"] = pd.to_datetime(viajes["fecha_hora_inicio"]).dt.to_period("W").dt.start_time.dt.strftime("%Y-%m-%d")
     viajes["error"] = (viajes["tarifa_cobrada"] - viajes["tarifa_estimada"]).abs()
-    viajes["pagan_20_mas"] = viajes["tarifa_cobrada"] > 1.2 * viajes["tarifa_estimada"]
+    cobrados = (100 * viajes["tarifa_cobrada"]).round()
+    estimados = (100 * viajes["tarifa_estimada"]).round()
+    viajes["pagan_20_mas"] = 5 * cobrados > 6 * estimados
     return viajes
 
 
@@ -47,19 +49,15 @@ def resumen_semanal(viajes):
 def con_ajuste(resumen):
     """Agrega a una copia la columna booleana "ajustar"."""
     resumen = resumen.copy()
-    # TODO 1: ajustar es True en las semanas cuyo MAE supera UMBRAL_AJUSTE.
-    resumen["ajustar"] = False
+    resumen["ajustar"] = resumen["mae"].gt(UMBRAL_AJUSTE)
     return resumen
 
 
 def con_retiro(resumen):
     """Agrega a una copia la columna booleana "retirar"."""
     resumen = resumen.copy()
-    # TODO 2: retirar es True cuando pagan_20_mas estuvo en UMBRAL_DANO o mas
-    # durante SEMANAS_SEGUIDAS semanas seguidas, contando la actual: el
-    # minimo de esas semanas (.rolling(SEMANAS_SEGUIDAS).min()) es mayor o
-    # igual al umbral solo si todas lo son.
-    resumen["retirar"] = resumen["pagan_20_mas"] >= UMBRAL_DANO
+    minimo_reciente = resumen["pagan_20_mas"].rolling(SEMANAS_SEGUIDAS).min()
+    resumen["retirar"] = minimo_reciente.ge(UMBRAL_DANO)
     return resumen
 
 
@@ -73,20 +71,19 @@ def zonas_a_revisar(viajes):
     por_zona = antes.groupby("zona_origen").agg(
         viajes=("error", "size"),
         pagan_20_mas=("pagan_20_mas", "mean"),
-    ).round(3)
+    )
     print(f"Antes del {INICIO_CAMBIO}, pagan mas de 20% sobre lo estimado: {total:.3f} del total")
-    # TODO 3: deja solo las zonas con al menos MINIMO_GRUPO viajes y con
-    # pagan_20_mas mayor que VECES_GRUPO * total.
-    return por_zona
+    revisar = por_zona["viajes"].ge(MINIMO_GRUPO) & por_zona["pagan_20_mas"].gt(VECES_GRUPO * total)
+    return por_zona.loc[revisar].round(3)
 
 
 def con_decision(resumen):
     """Agrega a una copia la columna "decision": "retirar", "ajustar" o
     "mantener"."""
     resumen = resumen.copy()
-    # TODO 4: retirar pesa mas que ajustar; si no hay ninguna de las dos,
-    # mantener. Dos np.where, uno dentro del otro.
-    resumen["decision"] = "mantener"
+    resumen["decision"] = np.where(
+        resumen["retirar"], "retirar", np.where(resumen["ajustar"], "ajustar", "mantener")
+    )
     return resumen
 
 
