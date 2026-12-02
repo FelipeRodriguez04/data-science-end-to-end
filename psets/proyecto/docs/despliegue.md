@@ -4,7 +4,7 @@ El modelo exploratorio estima el volumen de emergencias por cantón en t+3 al ci
 
 ## Decisión, usuario y latencia
 
-Elegimos **batch diario**. La predicción apoya al equipo de planificación de ECU911 para revisar capacidad, turnos y recursos por cantón con tres días de anticipación. Proponemos como requisito de diseño publicar el lote en **60 minutos** desde el cierre y la disponibilidad de datos del día t. Es una meta por confirmar con el usuario operativo, no una latencia ya medida ni un servicio implementado. No decide el despacho de una emergencia en curso.
+Elegimos **batch diario**. La predicción apoya al equipo de planificación de ECU911 para revisar capacidad, turnos y recursos por cantón con tres días de anticipación. Proponemos publicar el lote en **60 minutos** desde el cierre y la disponibilidad de datos del día t. La meta queda por confirmar con el usuario operativo y medir en un lote real. La API recibe una petición por cantón y el orquestador diario sigue siendo parte del diseño. El alcance se limita a planificación de capacidad.
 
 ## Casos y disponibilidad de datos
 

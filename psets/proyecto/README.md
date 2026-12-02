@@ -1,49 +1,71 @@
 # ECU911: planificación de demanda de emergencias
 
-> Este es el README de tu proyecto: reemplaza cada sección entre corchetes a medida que avanzas. Escríbelo para alguien que clona tu fork sin haber estado en clase y necesita entender qué hace el proyecto y correrlo, no como una nota para ti.
-
 El modelo actual estima el volumen de emergencias por cantón en t+3, al cierre de t, como práctica exploratoria para apoyar planificación de capacidad. Las alertas de demanda alta a t+3 y t+7 del proyecto final requieren todavía sus etiquetas y evaluación de clasificación.
 
-**Métrica de éxito:** [la métrica de negocio y el umbral de decisión del PSet 1]
+El monitoreo usa el MAE en emergencias por cantón y día y un costo relativo que pondera tres veces la subestimación. Los umbrales y las acciones se describen en el [criterio de retirada](docs/criterio_retirada.md).
 
 ## Datos
 
 | Fuente | Qué contiene | Cómo se obtiene | Dónde queda |
 |---|---|---|---|
-| [nombre de la fuente] | [qué filas y columnas trae, desde qué fecha] | [la URL, la API o el procedimiento exacto] | `data/raw/[archivo]` |
+| Tabla agregada de ECU911 | Conteos diarios por cantón desde julio de 2021, históricos, calendario y objetivos a t+3 y t+7 | El clon incluye la [tabla de la práctica de EDA](../../laboratorios/semana-08-sesion-02/plantilla-eda/obt_emergencias_canton_dia.csv) | `laboratorios/semana-08-sesion-02/plantilla-eda/obt_emergencias_canton_dia.csv` |
 
-Los datos no están en el repositorio. Para regenerarlos desde cero: [los comandos, en orden]. Se completa con el PSet 1.
+El registro de MLflow y los artefactos exportados se generan localmente. El CSV agregado incluido permite reproducir el bosque de este servicio sin descargar los datos crudos.
 
 ## Cómo correr el pipeline de datos
 
-[Los comandos, en orden y desde qué carpeta, para ir de la fuente al warehouse: levantar la infraestructura, construir la imagen, subir el flow a Kestra, limpiar, cargar y correr dbt. Cada paso dice qué archivo deja y dónde. Se completa con el PSet 2.]
+La reproducción del servicio comienza con la tabla agregada del laboratorio de EDA. El módulo `modelado/pipeline_proyecto.py` prepara las variables y separa entrenamiento y prueba por fecha. Para reproducir el PSet 4, sigue los pasos de MLflow y Docker de abajo.
 
 ## Cómo entrenar y evaluar el modelo
 
-[Qué notebook corre cada etapa del modelado, en qué orden, y qué necesita levantado (MLflow). Se completa con el PSet 3.]
+Los candidatos y el corte temporal se documentan en la [decisión del modelo](docs/decision_modelo.md). El script de registro reutiliza la preparación y la partición del PSet 3. Los pasos desde una copia limpia están en [Cómo correr el servicio](#cómo-correr-el-servicio).
 
 ## Modelo final
 
-[El modelo elegido, su `run_id` en MLflow y la métrica que lo sostiene. El razonamiento completo está en `docs/decision_modelo.md`. Se completa con el PSet 3.]
+El bosque regularizado de 100 árboles obtuvo **5,632802** de MAE frente a **36,630104** de la mediana de entrenamiento. La corrida elegida es `0c40681fa7d54d56a75a95cd8ee29f5e`. La [decisión del modelo](docs/decision_modelo.md) vincula la corrida con la versión servida y explica cómo comprobar la correspondencia en otro registro.
 
 ## Cómo correr el servicio
 
-El servicio exporta la versión con alias `produccion` del registro **`ecu911-volumen-emergencias-t3`**, con scikit-learn **1.5.2**. Actualmente es la **versión 1**, corrida `564e0872f87e4c48801b363c9014425c` (bosque de 100 árboles). La versión 2, con 50 árboles, fue rechazada por MAE mayor: 5,639604 frente a 5,632802. El procedimiento y el rollback se describen en [Versionado y registro](docs/despliegue.md#versionado-y-registro). Su MAE en el período de prueba original es **5,632802** y en validación temporal de tres pliegues promedia **6,181659**. Son evaluaciones diferentes. La API predice volumen a t+3, no probabilidad de demanda alta.
+El servicio exporta el alias `produccion` del registro **`ecu911-volumen-emergencias-t3`**, con scikit-learn **1.5.2**. En el registro histórico, es la **versión 1**, corrida `564e0872f87e4c48801b363c9014425c`, verificada contra las predicciones de la corrida elegida en PSet 3. La API estima el volumen diario a t+3. [Versionado y rollback](docs/despliegue.md#versionado-y-registro)
 
-### 1. Exportar desde MLflow
+### 1. Registrar y exportar desde MLflow
 
-Desde la raíz del repositorio, con las dependencias de `requirements.txt` instaladas y el servidor de MLflow activo:
+Abre el fork en un Codespace con Docker y Python 3.11, usando la rama `main` o el tag `pset-04`. Deja que el Dev Container instale el `requirements.txt` de la raíz, que fija tanto MLflow como SQLAlchemy. Desde la raíz del repositorio, comprueba que Docker y MLflow responden:
 
 ```bash
+docker info --format '{{.OSType}}'
 bash .devcontainer/mlflow-server.sh
-cd psets/proyecto
 export MLFLOW_TRACKING_URI=http://127.0.0.1:5050
+curl -fsS "$MLFLOW_TRACKING_URI/health"
+cd psets/proyecto
+```
+
+En un registro nuevo, registra y promueve el bosque reproducido:
+
+```bash
+python -m servicio.registrar_modelo --arboles 100 --reproducir-pset3
+python -m servicio.promover 1 --responsable TU_NOMBRE --motivo "Reproducción verificada del PSet 3"
 python -m servicio.exportar_modelo
 ```
 
+En un registro vacío la versión creada es **1**. Si ya hay corridas, usa el número que imprime `registrar_modelo`. Si ese registro ya tiene el alias `produccion` de la práctica, ejecuta directamente `python -m servicio.exportar_modelo`. El entrenamiento toma algunos minutos. El modo `--reproducir-pset3` exige que el CSV y las 84.448 predicciones de prueba coincidan con las huellas de la [corrida original](docs/decision_modelo.md#correspondencia-con-el-servicio).
+
 Esto resuelve `models:/ecu911-volumen-emergencias-t3@produccion`, carga la versión numérica resuelta y escribe `servicio/modelo.joblib`, `servicio/modelo_version.txt` y `servicio/modelo_metadata.json`. Los tres son locales, están ignorados por Git y se regeneran juntos. El script verifica que la versión de scikit-learn coincida con la registrada y guarda el número de versión, el run ID y la huella SHA-256 del archivo exportado. Al arrancar, la API comprueba esa huella y su correspondencia con `modelo_version.txt`.
 
-El registro `.mlflow/` tampoco se sube a Git. Si clonas en otra máquina, necesitas recuperar sus artefactos o registrar de nuevo (`python -m servicio.registrar_modelo --arboles 100`), promover la versión creada (`python -m servicio.promover VERSION --responsable TU_NOMBRE --motivo "Referencia inicial"`) y ejecutar `python -m servicio.exportar_modelo`. Los identificadores y la huella de esa exportación serán los de tu modelo, no necesariamente los del ejemplo.
+Cada registro nuevo asigna un identificador propio. Para comprobar el vínculo con el PSet 3, consulta el alias recién promovido y la etiqueta de la corrida:
+
+```bash
+python - <<'PY'
+from mlflow import MlflowClient
+
+cliente = MlflowClient()
+version = cliente.get_model_version_by_alias("ecu911-volumen-emergencias-t3", "produccion")
+corrida = cliente.get_run(version.run_id)
+print(version.version, version.run_id, corrida.data.tags.get("run_id_pset3"))
+PY
+```
+
+En la reproducción, el tercer valor debe ser `0c40681fa7d54d56a75a95cd8ee29f5e`. Los dos primeros deben coincidir con `version_modelo` y `run_id` en `GET /salud` y en la respuesta de predicción.
 
 ### 2. Construir y levantar
 
@@ -51,7 +73,7 @@ Desde `psets/proyecto/`:
 
 ```bash
 docker build -f servicio/Dockerfile -t servicio-ecu911 .
-docker run -d --name servicio-ecu911-registro -p 8002:8000 servicio-ecu911
+docker run -d --name servicio-ecu911-registro -p 127.0.0.1:8002:8000 servicio-ecu911
 ```
 
 El contexto debe ser `psets/proyecto/`, porque la imagen copia tanto `modelado/pipeline_proyecto.py` como `servicio/`. El puerto **8002** evita ocupar los puertos 8000 y 8001 usados por los ejercicios de taxis. Abre `/docs` en ese puerto para la documentación interactiva.
@@ -67,8 +89,8 @@ El llamador manda la fecha de cierre t, el código de cantón como texto de cuat
 Desde `psets/proyecto/`, usando el ejemplo sintético guardado:
 
 ```bash
-curl -sS http://localhost:8002/salud
-curl -sS -X POST http://localhost:8002/predecir \
+curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8002/salud
+curl -fsS -X POST http://localhost:8002/predecir \
   -H 'Content-Type: application/json' \
   --data-binary @servicio/ejemplo.json
 ```
@@ -90,7 +112,7 @@ El JSON de ejemplo es:
 }
 ```
 
-Respuesta HTTP **200** obtenida con el bosque exportado en el contenedor (entrada sintética de demostración):
+Ejemplo de respuesta HTTP **200** con el registro histórico. Cada petición agrega un `id_prediccion` único. Al reconstruir el modelo, usa la versión y el identificador que devolvió tu registro:
 
 ```json
 {
