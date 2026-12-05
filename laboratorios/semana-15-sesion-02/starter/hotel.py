@@ -22,11 +22,9 @@ NUMERICAS = [
     "previous_cancellations", "previous_bookings_not_canceled", "is_repeated_guest",
     "days_in_waiting_list", "required_car_parking_spaces", "total_of_special_requests",
 ]
-# TODO 5: una columna de esta lista se conoce recien cuando la reserva ya se
-# cancelo o el huesped ya se fue. Quitala.
 CATEGORICAS = [
     "hotel", "meal", "country", "market_segment", "distribution_channel",
-    "reserved_room_type", "deposit_type", "customer_type", "agent", "reservation_status",
+    "reserved_room_type", "deposit_type", "customer_type", "agent",
 ]
 
 # La accion: el hotel sobrevende la habitacion de cada reserva que el modelo
@@ -68,8 +66,14 @@ def preparacion():
 def costo(y, probabilidad, umbral):
     """Euros que cuestan los errores si se sobrevende toda reserva con
     probabilidad >= umbral."""
-    y = np.asarray(y)
     marcadas = np.asarray(probabilidad) >= umbral
+    return costo_decisiones(y, marcadas)
+
+
+def costo_decisiones(y, marcadas):
+    """Costo de las decisiones ya tomadas con las probabilidades originales."""
+    y = np.asarray(y)
+    marcadas = np.asarray(marcadas, dtype=bool)
     reubicaciones = ((y == 0) & marcadas).sum()
     vacias = ((y == 1) & ~marcadas).sum()
     return int(reubicaciones * COSTO_REUBICACION + vacias * COSTO_HABITACION_VACIA)

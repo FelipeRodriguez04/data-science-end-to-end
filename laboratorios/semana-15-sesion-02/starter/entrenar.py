@@ -9,7 +9,7 @@ parametro "ejecucion": registrar.py elige solo entre las de la ultima.
 """
 
 import logging
-import time
+from datetime import datetime, timezone
 
 import mlflow
 import mlflow.sklearn
@@ -31,9 +31,8 @@ MODELOS = {
 
 def mejor_umbral(y, probabilidad):
     """El umbral de UMBRALES con el menor costo, y ese costo."""
-    # TODO 3: calcula el costo de cada umbral de UMBRALES con la funcion costo
-    # de hotel.py y devuelve el umbral mas barato junto con su costo.
-    return 0.5, costo(y, probabilidad, 0.5)
+    alternativas = [(umbral, costo(y, probabilidad, umbral)) for umbral in UMBRALES]
+    return min(alternativas, key=lambda alternativa: alternativa[1])
 
 
 if __name__ == "__main__":
@@ -41,7 +40,7 @@ if __name__ == "__main__":
     validacion = leer("validacion")
     y_validacion = validacion[OBJETIVO]
     sin_modelo = costo(y_validacion, np.zeros(len(validacion)), 0.5)
-    ejecucion = time.strftime("%Y-%m-%d %H:%M:%S")
+    ejecucion = datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
     mlflow.set_experiment(EXPERIMENTO)
     print(f"Entrenamiento: {len(entrenamiento)} reservas. Validacion: {len(validacion)} reservas.")
@@ -57,16 +56,15 @@ if __name__ == "__main__":
             "precision": round(float(((y_validacion == 1) & marcadas).sum() / max(marcadas.sum(), 1)), 4),
         }
 
-        mlflow.start_run(run_name=nombre)
-        mlflow.log_params({
-            "modelo": nombre,
-            "umbral": umbral,
-            "ejecucion": ejecucion,
-            "columnas": ", ".join(NUMERICAS + CATEGORICAS),
-        })
-        # TODO 4: registra en la corrida las metricas y el pipeline entrenado,
-        # como artefacto "modelo".
-        mlflow.end_run()
+        with mlflow.start_run(run_name=nombre):
+            mlflow.log_params({
+                "modelo": nombre,
+                "umbral": umbral,
+                "ejecucion": ejecucion,
+                "columnas": ", ".join(NUMERICAS + CATEGORICAS),
+            })
+            mlflow.log_metrics(metricas)
+            mlflow.sklearn.log_model(modelo, "modelo")
 
         print(f"{nombre:>11}: umbral {umbral}, costo {costo_validacion} euros, "
               f"recall {metricas['recall']}, precision {metricas['precision']}")
