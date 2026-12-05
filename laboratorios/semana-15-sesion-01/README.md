@@ -107,6 +107,6 @@ Prioricé los **23 cantones de mayor demanda histórica**. En la prueba, la sube
 
 ## Antes de la próxima sesión
 
-**Sin lectura nueva.** La próxima sesión es el Laboratorio Integrador II, para cerrar el PSet 4. Revisa la tabla de entregables de [`psets/pset-04/README.md`](../../psets/pset-04/README.md) y anota qué pieza de tu proyecto falta o no corre todavía.
+**Sin lectura nueva.** La próxima sesión es el Laboratorio Integrador II: el recorrido de las Semanas 8 a 15 (warehouse en DuckDB, entrenamiento, registro, predicción por lotes, monitoreo y criterio de retirada) en un solo proyecto, sobre reservas de hotel. Llega con MLflow respondiendo en tu Codespace (`bash .devcontainer/mlflow-server.sh` desde la raíz si no responde). El PSet 4 vence ese día.
 
-El verificador encontró **11 de 12 piezas**. Falta `docs/decision_modelo.md` para vincular la corrida elegida en PSet 3 con la versión publicada en el registro. También queda verificar en un Codespace limpio que el modelo pueda exportarse, que la imagen se construya y que la API responda con la identidad esperada. [Verificación de la próxima sesión](../semana-15-sesion-02/README.md)
+El cierre del PSet 4 de ECU911 está en la [documentación del proyecto](../../psets/proyecto/README.md).
