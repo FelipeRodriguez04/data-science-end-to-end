@@ -8,3 +8,7 @@ docs/
 **/.pytest_cache/
 *.duckdb
 .gitkeep
+
+warehouse/*.duckdb
+warehouse/dbt/target/
+warehouse/dbt/logs/

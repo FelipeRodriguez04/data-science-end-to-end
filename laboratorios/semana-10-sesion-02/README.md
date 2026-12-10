@@ -20,17 +20,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿para qué tipo de datos y de problema conviene el aprendizaje automático clásico, y para cuál un LLM?**
 
-_(tu respuesta)_
+Usaría un modelo clásico para tablas estructuradas y un objetivo medible. Un LLM puede aprovechar texto y ejemplos en un prompt.
 
 **El artículo compara las dos opciones en datos, costo y explicabilidad. ¿Cuál de esas tres diferencias pesa más para tu proyecto?**
 
-_(tu respuesta)_
+Para ECU911 pesan la reproducibilidad de las predicciones y el costo de operación.
 
 ## Pregunta de apertura
 
 Para estimar la tarifa de un viaje, podrías entrenar un ensamblaje, entrenar una red neuronal o escribirle a un LLM los datos del viaje y pedirle un número. ¿Qué tendrías que medir de cada opción, además del error, para decidir cuál usar en la app de taxis?
 
-_(tu respuesta)_
+Evaluaría la misma muestra y compararía error, costo y explicabilidad.
 
 ## Ejercicio 1: una red neuronal frente al ensamblaje
 
@@ -38,33 +38,33 @@ Notebook: [`starter/ejercicio1_red_neuronal.ipynb`](./starter/ejercicio1_red_neu
 
 **Respuesta 1 (TODO 1):** sin resolver, la red sale peor que el ensamblaje y aparece una advertencia `ConvergenceWarning`. ¿Qué crees que significa? ¿Qué esperas al dejarla entrenar hasta 1000 iteraciones?
 
-_(tu respuesta)_
+La advertencia indica que el optimizador llegó al máximo de iteraciones. Aumentarlo puede permitir que converja y después mediría en prueba.
 
 **Respuesta 2 (TODO 2):** una capa oculta de 64 neuronas recibe las 25 columnas preparadas y entrega una tarifa. ¿Cuántos números tiene que aprender?
 
-_(tu respuesta)_
+1.729 parámetros. Hay 25 × 64 pesos y 64 sesgos en la capa oculta, más 64 pesos y un sesgo en la salida.
 
 **Respuesta 3 (TODO 3):** ¿qué columna esperas que el ensamblaje use más? Si la app le muestra al conductor por qué la tarifa estimada es 70 dólares, ¿cuál de los dos modelos te permite responder?
 
-_(tu respuesta)_
+La distancia y la tarifa fija son candidatas importantes. Las importancias del ensamblaje describen el comportamiento global.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota el error y el tiempo de cada modelo, los parámetros de la red y las 3 columnas más importantes)_
+La red obtuvo 1,1695 de MAE en prueba y el ensamblaje 1,2754. El [notebook ejecutado](./starter/ejercicio1_red_neuronal.ipynb) muestra importancias, tiempos y 1.729 parámetros.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Una muestra común permite medir las tres alternativas. Una prueba más grande ayuda a confirmar el orden.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: tres soluciones sobre los mismos 20 viajes
 
@@ -78,21 +78,21 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_tres_soluciones.ipynb`](./start
 
 | | Error en los 20 viajes | Costo de entrenar | Costo de 10 000 viajes al mes | ¿Puedes explicar una predicción? |
 |---|---|---|---|---|
-| Gradient boosting | _(…)_ | _(…)_ | _(…)_ | _(…)_ |
-| Red neuronal | _(…)_ | _(…)_ | _(…)_ | _(…)_ |
-| LLM | _(…)_ | _(…)_ | _(…)_ | _(…)_ |
+| Gradient boosting | 0,8957 | 0,13 s | Cómputo local | Importancias globales. |
+| Red neuronal | 0,9637 | 1,17 s | Cómputo local | Requiere un análisis local. |
+| GPT-6.1 Sol medium | 1,2525 | Sin entrenamiento local | USD 0,7255 de entrada estimados | La explicación generada requiere verificación. |
 
 **Respuesta 2:** corre el mismo prompt otra vez, en una conversación nueva. ¿Te dio los mismos 20 números? ¿Qué problema le trae eso a una app que le cobra al pasajero?
 
-_(tu respuesta)_
+El repositorio conserva una respuesta de 20 valores para este prompt. Una segunda conversación permite comprobar la repetibilidad, que importa si la estimación afecta al cobro.
 
 **Respuesta 3:** busca en tus 20 respuestas la peor predicción del LLM. ¿Qué tiene de particular ese viaje? ¿Lo habría aprendido el ensamblaje con las 2380 filas de entrenamiento?
 
-_(tu respuesta)_
+El mayor error del LLM fue 3,39 dólares. Estimó 17,20 para un viaje de 4,37 km de Midtown a Upper East Side, un fin de semana a las 18:00, pagado con tarjeta y sin dato de pasajeros. La tarifa fue 13,81. El ensamblaje puede imputar pasajeros y aprovechar ejemplos de otras rutas cortas.
 
 **Si terminas antes:** el error en los 20 viajes de muestra no es el mismo que en los 595 de prueba. ¿Por qué no se mide el LLM sobre los 595, y qué tan confiable es una comparación sobre 20?
 
-_(tu respuesta)_
+Veinte viajes permiten una inspección barata. La muestra es pequeña para decidir el modelo definitivo y puede cambiar el ranking.
 
 ## Ejercicio 3: ¿qué solución conviene para tu proyecto?
 
@@ -136,6 +136,8 @@ python3 laboratorios/semana-10-sesion-02/proyecto/comparar_proyecto.py --solo-ll
 ```
 
 ### Entregable 1: `comparar_proyecto.ipynb`
+
+[Notebook del proyecto](../../psets/proyecto/modelado/comparar_proyecto.ipynb).
 
 Un notebook, al lado de tu `pipeline_proyecto.py`, que importe de ahí tu preparación y tu división, y entrene el mejor ensamblaje de la sesión pasada y una red neuronal simple (`MLPRegressor` o `MLPClassifier`), y registre para cada uno la métrica de prueba, los segundos de entrenamiento y, para la red, la cantidad de parámetros.
 
@@ -188,4 +190,4 @@ deberá repetirse con etiquetas de demanda alta y las métricas del memo.
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
-_(tu respuesta)_
+Registraría datos y división, código y dependencias, hiperparámetros, semilla y definición de la métrica.

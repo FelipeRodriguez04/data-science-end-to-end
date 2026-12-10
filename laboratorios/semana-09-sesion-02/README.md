@@ -24,17 +24,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la fuga de información, y por qué un modelo con fuga puede verse excelente en la evaluación y fallar en producción?**
 
-_(tu respuesta)_
+La fuga ocurre cuando se usa información de prueba, del futuro o del objetivo que no existiría al entrenar o predecir.
 
 **El artículo describe varias formas en que se produce una fuga. ¿Cuál de ellas viste la sesión pasada con la duración del viaje?**
 
-_(tu respuesta)_
+La duración observada se conoce al terminar el viaje.
 
 ## Pregunta de apertura
 
 Para escalar la distancia, le restas la media y la divides por la desviación estándar. ¿Con qué viajes calculas esa media: con todos, o solo con los de entrenamiento? ¿Cambia algo?
 
-_(tu respuesta)_
+El escalador aprende media y desviación solo en entrenamiento y aplica esos parámetros a prueba.
 
 ## Ejercicio 1: encontrar y corregir la fuga
 
@@ -47,33 +47,33 @@ python3 ejercicio1_fuga.py
 
 **Respuesta 1, antes de ver la solución:** en la versión del compañero, ¿en qué línea entra el conjunto de prueba al entrenamiento? ¿Qué número de la salida lo delata?
 
-_(tu respuesta)_
+En `fit_transform(X)` antes de dividir. El escalador vio 2.975 filas.
 
 **Respuesta 2 (TODO 1 y 3):** sin resolver, la versión correcta dice que tiene 2975 filas de prueba. ¿Qué está midiendo ese error, si prueba y entrenamiento son las mismas filas?
 
-_(tu respuesta)_
+Mide el error en las mismas filas que el modelo usó para entrenar.
 
 **Respuesta 3:** ¿cuánto esperas que cambie el error absoluto medio en prueba al corregir la fuga? Si casi no cambia, ¿significa que no había fuga?
 
-_(tu respuesta)_
+Puede cambiar poco en una regresión lineal. La fuga se diagnostica por el procedimiento aunque el MAE sea parecido.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota las filas que vio cada escalador y los dos errores)_
+Con fuga, 2.975 filas y MAE 2,5375. Corregido, 2.380 filas de entrenamiento, 595 de prueba y MAE 2,5373.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Divido primero y ajusto el pipeline solo con entrenamiento.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: el pipeline completo
 
@@ -85,15 +85,15 @@ python3 ejercicio2_pipeline.py
 
 **Respuesta 1:** ¿cuántas columnas quedan después de preparar los datos? Explica de dónde sale ese número a partir de los tres grupos de columnas.
 
-_(tu respuesta)_
+25 columnas. Dos numéricas, cinco ya listas y 18 categóricas codificadas.
 
 **Respuesta 2:** ¿las medianas que aprendió el imputador coinciden con las de entrenamiento o con las de todo el dataset? ¿Qué demuestra eso?
 
-_(tu respuesta)_
+Son 6,94 y 1, iguales al entrenamiento. Los valores se aprendieron sin mirar prueba.
 
 **Respuesta 3:** ¿qué le pasa al viaje desde el Bronx? ¿Qué habría pasado con `pd.get_dummies` aplicado por separado a ese viaje?
 
-_(tu respuesta)_
+Los indicadores de zona de origen quedan en cero. Un get_dummies separado produciría un esquema distinto.
 
 ## Ejercicio 3: el pipeline de tu proyecto, como script
 
@@ -111,13 +111,13 @@ Copia de tu notebook de la sesión pasada solo las líneas que construyen tus 2 
 
 Escribe qué columnas son numéricas, cuáles categóricas y cuáles ya están listas, y cuál es el objetivo. Deja fuera toda columna que no exista al momento de predecir.
 
-_(tu clasificación)_
+Numéricas son el volumen, rezagos, medias y demanda relativa. La categoría es cantón. Las banderas de feriado y fin de semana pasan tal cual. El objetivo es `obj_n_emergencias_t3`.
 
 ### Paso 3: decide cómo dividir (5 minutos)
 
 ¿Tu modelo predice el futuro a partir de filas con fecha? Si sí, divide por fecha dentro de `cargar_y_dividir`; si no, al azar. Justifica.
 
-_(tu decisión)_
+División temporal con el último 20 % de fechas como prueba y una separación previa de tres días para evitar cruce de etiquetas.
 
 ### Paso 4: corre el script (10 minutos)
 
@@ -129,7 +129,7 @@ python3 pipeline_proyecto.py
 
 Si corre de principio a fin en una terminal nueva, sin el notebook abierto, otro código ya lo puede importar. Anota la forma de los conjuntos de entrenamiento y prueba ya preparados, y la lista de columnas que produce.
 
-_(lo que imprimió tu script)_
+337.120 filas de entrenamiento, 84.448 de prueba y 234 columnas preparadas.
 
 ## Antes de la próxima sesión
 
@@ -137,4 +137,4 @@ _(lo que imprimió tu script)_
 
 Ya tienes los datos listos para entrenar. Si entrenas dos modelos sobre el mismo conjunto y uno da un error mucho menor en entrenamiento que en prueba, ¿qué le está pasando?
 
-_(tu respuesta)_
+La diferencia apunta a sobreajuste a los ejemplos de entrenamiento.

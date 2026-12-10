@@ -23,17 +23,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué distingue a un job de procesamiento por lotes (batch) de un job de procesamiento en tiempo real (streaming)?**
 
-_(tu respuesta)_
+Batch procesa un conjunto acotado en cada ejecución. Streaming procesa continuamente eventos conforme llegan.
 
 **El artículo describe el procesamiento distribuido como una forma de repartir el trabajo entre varias máquinas o núcleos. ¿Qué problema resuelve repartir el trabajo, que un solo proceso de pandas no resuelve?**
 
-_(tu respuesta)_
+Procesar por particiones permite repartir la memoria y el cómputo entre procesos o máquinas.
 
 ## Pregunta de apertura
 
 Tu pipeline de la Semana 4 lleva semanas acumulando el histórico de tu proyecto. Un día ese archivo pesa más que la memoria RAM de tu laptop. ¿Qué le pasa exactamente a un script de pandas que intenta leerlo con `pd.read_csv()`, y por qué?
 
-_(tu respuesta)_
+Pandas puede quedarse sin memoria al leer el archivo entero, y las copias durante el cálculo pueden consumir aún más RAM.
 
 ## Ejercicio 1: ventas por categoría, con Spark
 
@@ -46,33 +46,33 @@ python3 ejercicio1_spark.py
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** con el filtro escrito, `spark.read.csv(...)` y `.filter(...)` todavía no ejecutan nada. ¿En qué línea del script se lee de verdad el archivo?
 
-_(tu respuesta)_
+El conteo `electronica.count()` dispara el cálculo. Spark puede leer una muestra antes para inferir el esquema.
 
 **Respuesta 2 (TODO 2 y 3):** ¿qué método de la API de Spark esperas que sea el equivalente del `GROUP BY` de SQL que usaste con DuckDB? ¿Cuántas filas tendrá `resumen`?
 
-_(tu respuesta)_
+`groupBy().agg()`. El resumen tiene tres categorías.
 
 **Respuesta 3 (TODO 4):** cuando `resumen.write.csv(...)` corre, ¿esperas un solo archivo `.csv`, como `df.to_csv()` de pandas, o algo distinto?
 
-_(tu respuesta)_
+Spark crea un directorio con archivos `part-*.csv` y un marcador como `_SUCCESS`.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota los números y lo que apareció en `resumen_por_categoria/`)_
+Electrónica tuvo tres ventas por 676,50. Hogar sumó 215,23 y ropa 214,92.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Las transformaciones construyen un plan. Acciones como contar o guardar ejecutan ese plan.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: costo de envíos por ciudad
 
@@ -84,15 +84,15 @@ python3 ejercicio2_envios.py
 
 **Respuesta 1:** ¿qué ciudad tiene el costo total más alto, y cuántos envíos quedaron fuera por no estar entregados?
 
-_(tu respuesta)_
+Guayaquil tuvo el costo más alto, 48,00. Quedaron fuera dos de los doce envíos.
 
 **Respuesta 2:** en el TODO 5, pandas leyó el archivo completo en memoria. ¿Por qué tiene sentido verificar contra pandas en este archivo, y por qué no lo harías con el histórico de la pregunta de apertura, el que ya no cabe en la RAM de tu laptop?
 
-_(tu respuesta)_
+Pandas cabe en memoria con estas filas y permite comprobar el cálculo de forma independiente. Con un histórico grande, usaría SQL o leería por bloques.
 
 **Si terminas antes:** en el Ejercicio 1, `monto_total` de hogar salió `215.23000000000002`. ¿Es un error de Spark? ¿Lo verías también con pandas?
 
-_(tu respuesta)_
+Es un efecto de la coma flotante que puede aparecer también con pandas. Para dinero usaría decimales exactos o centavos enteros.
 
 ## Ejercicio 3: reescribe una transformación de tu proyecto como job de Spark
 
@@ -102,19 +102,19 @@ Elige una transformación de pandas que ya escribiste sobre el archivo históric
 
 Reemplaza la ruta del archivo histórico real de tu proyecto.
 
-_(tu ruta de archivo, y cuántas filas leyó Spark)_
+`data/processed/emergencias_limpias.csv`, con 422.912 filas.
 
 ### Paso 2: reescribe tu transformación (10 minutos)
 
 Con `withColumn()` para la columna calculada y `groupBy().agg()` para la agregación, reproduce exactamente el mismo cálculo que ya hacías con pandas.
 
-_(tu transformación, y qué pregunta de tu proyecto responde)_
+El [job de Spark](../../psets/proyecto/procesamiento/construir_job_spark.py) suma emergencias por mes.
 
 ### Paso 3: corre el job y compara contra pandas (5 minutos)
 
 Confirma que el resultado de Spark coincide con el resultado que ya conocías de pandas.
 
-_(qué mostró tu job, y si coincidió con lo que esperabas)_
+Coincidieron los totales de Spark y pandas en los 62 meses.
 
 ## Antes de la próxima sesión
 
@@ -122,4 +122,4 @@ Ya reescribiste una transformación de tu proyecto para que corra en particiones
 
 Pregunta: hoy procesaste un histórico ya acumulado, de una sola vez. ¿Qué pasa si tu proyecto necesita reaccionar a cada dato nuevo apenas llega, sin esperar a que se acumule un lote?
 
-_(tu respuesta)_
+Usaría un consumidor persistente si una decisión pierde valor al esperar el siguiente lote.

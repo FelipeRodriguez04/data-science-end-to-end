@@ -31,6 +31,7 @@ lecturas = [
 ]
 
 for lectura in lecturas:
+    productor.send("lecturas", value=lectura).get(timeout=10)
     # TODO 1: publica la lectura en el topico lecturas.
     print(f"Lectura lista: {lectura}")
     time.sleep(0.3)

@@ -14,7 +14,43 @@ El registro de MLflow y los artefactos exportados se generan localmente. El CSV 
 
 ## Cómo correr el pipeline de datos
 
-La reproducción del servicio comienza con la tabla agregada del laboratorio de EDA. El módulo `modelado/pipeline_proyecto.py` prepara las variables y separa entrenamiento y prueba por fecha. Para reproducir el PSet 4, sigue los pasos de MLflow y Docker de abajo.
+El Integrador I usa la instantánea agregada de **422.912 filas** que ya incluye el clon. El histórico original de incidentes, la ingesta desde Datos Abiertos y las transformaciones de Snowflake están versionados en el [pipeline del PSet 2](https://github.com/junilai/Pset_2/tree/cc4df2dc56d9f17691956ba9c325245726eeba9b).
+
+Desde la raíz del repositorio, prepara la fuente y la imagen:
+
+```bash
+fuente=laboratorios/semana-08-sesion-02/plantilla-eda/obt_emergencias_canton_dia.csv
+mkdir -p psets/proyecto/data/raw/fuente
+cp "$fuente" psets/proyecto/data/raw/fuente/origen.csv
+docker build -t ecu911-ingesta:local psets/proyecto
+```
+
+Para verificar la infraestructura local con Postgres, el contenedor copia la instantánea y registra su huella al conectarse al servicio `postgres`:
+
+```bash
+cp "$fuente" psets/proyecto/data/raw/fuente/emergencias.csv
+ECU911_ENTRADA="$PWD/psets/proyecto/data/raw/fuente" \
+  docker compose -f psets/proyecto/infra/docker-compose.yml run --rm ingesta
+```
+
+Para probar Kestra, levanta el Compose de la Semana 4 y publica el flow con el CSV:
+
+```bash
+docker compose -f laboratorios/semana-04-sesion-01/starter/docker-compose.yml up -d
+bash laboratorios/semana-04-sesion-01/starter/subir_a_kestra.sh \
+  psets/proyecto/orquestacion/flow_proyecto.yml psets/proyecto/data/raw/fuente/origen.csv
+```
+
+Ejecuta `proyecto.ecu911.ingesta_snapshot`. Descarga el artefacto `emergencias.csv` de la tarea `ingerir` y guárdalo como `psets/proyecto/data/raw/emergencias.csv`. El equivalente local es `python psets/proyecto/ingesta/ingerir.py "$fuente"`. Con cualquiera de esas salidas, corre:
+
+```bash
+python psets/proyecto/calidad/limpiar.py
+python psets/proyecto/warehouse/construir_warehouse.py
+(cd psets/proyecto/warehouse/dbt && dbt build --profiles-dir .)
+python psets/proyecto/procesamiento/construir_job_spark.py
+```
+
+DuckDB carga el CSV limpio y dbt agrega por mes. Spark lee ese mismo archivo y comprueba los totales de los 62 meses contra pandas. Los cuadernos de EDA, features, entrenamiento, registro y validación viven en [modelado/](modelado/). El módulo `modelado/pipeline_proyecto.py` conserva como entrada predeterminada la instantánea versionada para reproducir las métricas del servicio.
 
 ## Cómo entrenar y evaluar el modelo
 
@@ -30,7 +66,7 @@ El servicio exporta el alias `produccion` del registro **`ecu911-volumen-emergen
 
 ### 1. Registrar y exportar desde MLflow
 
-Abre el fork en un Codespace con Docker y Python 3.11, usando la rama `main` o el tag `pset-04`. Deja que el Dev Container instale el `requirements.txt` de la raíz, que fija tanto MLflow como SQLAlchemy. Desde la raíz del repositorio, comprueba que Docker y MLflow responden:
+Abre el fork en un Codespace con Docker y Python 3.11, usando la rama `master` o el tag `pset-04`. Deja que el Dev Container instale el `requirements.txt` de la raíz, que fija tanto MLflow como SQLAlchemy. Desde la raíz del repositorio, comprueba que Docker y MLflow responden:
 
 ```bash
 docker info --format '{{.OSType}}'

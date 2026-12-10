@@ -22,11 +22,11 @@ A partir de la lectura previa:
 
 **El artículo da un ejemplo: agregar una base de datos nueva por el método manual puede requerir un ticket al equipo de infraestructura y días de espera. ¿Qué reemplaza ese ticket y esa espera con infraestructura como código?**
 
-_(tu respuesta)_
+El cambio pasa a un archivo declarativo versionado, revisado y aplicado con una herramienta que aprovisiona la base.
 
 **Docker Compose ya describe el resultado final deseado en un archivo YAML declarativo. ¿Alcanza eso para llamarlo infraestructura como código completa, o falta algo? Anota tu intuición, la retomamos formalmente más adelante en la guía.**
 
-_(tu respuesta)_
+Compose declara servicios, redes y volúmenes locales. Terraform añade gestión de estado y comparación entre recursos actuales y declarados.
 
 ## Paso 1: Postgres y pgAdmin con Docker Compose
 
@@ -63,11 +63,11 @@ pgAdmin queda en el puerto 8085, no en el 8080: ese puerto lo usa Kestra desde l
 
 **Respuesta 1, antes de correr `docker compose up`:** si quitáramos el bloque `volumes` de `pg-database` y detuviéramos los contenedores, ¿qué pasaría con los datos que hayamos cargado?
 
-_(tu respuesta)_
+Al detener y volver a arrancar el mismo contenedor, los datos pueden seguir allí. Al recrearlo, la capa de escritura se pierde. Un volumen con nombre conserva el almacenamiento entre recreaciones.
 
 **Respuesta 2:** dentro de pgAdmin, para conectarte a la base de datos, ¿qué valor va en el campo "Host": `localhost` o el nombre del servicio `pg-database`?
 
-_(tu respuesta)_
+En pgAdmin va `pg-database`. Cada contenedor tiene su propio `localhost` y Compose resuelve el nombre de servicio en la red.
 
 Levanta los dos servicios:
 
@@ -99,7 +99,7 @@ Agrega el tercer servicio al archivo:
 
 **Respuesta, antes de correr nada:** `depends_on` hace que Docker Compose arranque `pg-database` antes que `ingesta`. ¿Eso garantiza que Postgres ya acepta conexiones en el momento exacto en que el script de ingesta intenta conectarse? Anota tu intuición, la respuesta llega en clase antes de correr el comando.
 
-_(tu respuesta)_
+No. La forma corta ordena el arranque; Postgres puede tardar en aceptar conexiones. En la prueba de Compose la ingesta conectó en el segundo intento.
 
 Corre:
 
@@ -113,7 +113,7 @@ Sigue los logs del contenedor `ingesta`: si Postgres todavía no está listo, re
 SELECT mes_origen, COUNT(*) FROM viajes_taxi GROUP BY mes_origen ORDER BY mes_origen;
 ```
 
-_(cuántas filas viste por mes)_
+300.000 por mes para enero, febrero y marzo de 2023, comprobadas con la consulta en Postgres. Total de 900.000.
 
 ## Durante el ConcepTest
 
@@ -121,15 +121,15 @@ Pregunta: si Terraform ya creó los tres contenedores y alguien detiene `pg-data
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+El plan refresca su estado desde Docker y compara el contenedor detenido con la configuración que lo requiere en marcha.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Dejé por escrito el razonamiento individual.
 
 ## Paso 3: el mismo resultado con Terraform
 
@@ -261,7 +261,7 @@ terraform apply
 
 Revisa `terraform plan` antes de confirmar el `apply`: ¿coincide con lo que esperabas crear? `docker compose down -v` borró el volumen de Compose, así que Terraform parte con un volumen nuevo y vacío, y su contenedor de ingesta vuelve a cargar los tres meses. Cuando termine (`docker logs -f ingesta`), verifica en pgAdmin (regístrala de nuevo si hace falta) que están los 900.000 viajes, esta vez en la infraestructura que levantó Terraform. Después corre `terraform plan` otra vez: con todo ya creado, ¿qué esperas que diga?
 
-_(qué mostró tu `terraform plan`, y qué verificaste en pgAdmin)_
+Terraform creó la red, el volumen, tres imágenes y tres contenedores. La consulta en Postgres devolvió 300.000 filas por mes y el plan posterior indicó `No changes`. [Configuración de Terraform](./terraform/main.tf)
 
 Al final de la sesión, para no dejar contenedores corriendo:
 
@@ -275,4 +275,4 @@ Ya tienes la infraestructura de datos levantada y el pipeline de ingesta corrien
 
 Pregunta: ¿cómo te aseguras de que ese pipeline corra solo, todos los días, sin que alguien tenga que acordarse de correrlo a mano?
 
-_(tu respuesta)_
+Programar la ingesta con un trigger de Kestra y configurar reintentos y alertas sobre su ejecución.

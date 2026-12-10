@@ -23,17 +23,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué diferencia hay entre encadenar scripts con un cron job y usar una herramienta de orquestación?**
 
-_(tu respuesta)_
+Un cron dispara comandos por horario. Un orquestador coordina dependencias, reintentos y registros de cada ejecución.
 
 **¿Por qué un cron job, que solo dispara un comando a una hora fija, no resuelve por sí solo el problema de un pipeline que falla a mitad de camino?**
 
-_(tu respuesta)_
+Cron puede volver a disparar el comando mañana. Para retomar una etapa hoy hacen falta estado de ejecución, reintentos y una estrategia idempotente.
 
 ## Pregunta de apertura
 
 Tu script de ingesta corre perfecto cuando tú lo ejecutas a las 10 de la mañana, mirando la pantalla. Si tiene que correr todos los días a las 3 de la madrugada, sin que nadie esté despierto para revisarlo, ¿qué cosas pueden salir mal que hoy nunca has visto fallar?
 
-_(tu respuesta)_
+Programaría el horario, guardaría logs por fecha de procesamiento y usaría reintentos acotados con alertas cuando se agoten.
 
 ## Ejercicio 1: la ingesta diaria de una fuente inestable
 
@@ -48,33 +48,33 @@ Después, en Kestra (`localhost:8080`, sección Flows), abre `proyecto.ingesta` 
 
 **Respuesta 1, antes de ver la solución:** después de presionar "Execute" tres veces, ¿tienes un flow o tres? ¿Una ejecución o tres? ¿Cuántas esperas que fallen?
 
-_(tu respuesta)_
+Un flow y tres ejecuciones. Si falla la mitad de las veces, el promedio esperado es 1,5 fallas en tres primeros intentos.
 
 **Respuesta 2 (TODO 1):** ¿qué le agregarías al flow para que una falla de la fuente no dependa de que alguien lo vuelva a correr a mano?
 
-_(tu respuesta)_
+Un bloque de reintentos constantes, hasta tres intentos y diez segundos de intervalo.
 
 **Respuesta 3 (TODO 3):** con el trigger agregado, si la ejecución de una noche agota sus reintentos y falla, ¿la ejecución programada de la noche siguiente también falla, o corre normal?
 
-_(tu respuesta)_
+El trigger crea una ejecución independiente la noche siguiente.
 
 **Lo que confirmó la ejecución, TODO por TODO:**
 
-_(anota cuántos intentos viste en los logs, y qué fecha imprimió el backfill)_
+El flow diario registra la fecha programada o la fecha de arranque si fue manual. El flow semanal pasa la fecha del lunes programado al script.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Cada ejecución lleva su fecha lógica y su historial de intentos. El siguiente disparo se evalúa por separado.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Dejé por escrito el razonamiento individual.
 
 ## Ejercicio 2: la ingesta semanal de una estación de clima
 
@@ -95,15 +95,15 @@ python3 comprobar.py
 
 **Respuesta 1:** en los logs de una ejecución del backfill, ¿qué fecha recibió `ingesta_clima.py`: la de hoy, o la del lunes que se estaba recuperando? ¿Qué pasaría si el script usara la fecha de hoy?
 
-_(tu respuesta)_
+Recibe el lunes histórico del trigger. Con la fecha actual etiquetaría todos los backfills como si hubieran procesado el mismo día.
 
 **Respuesta 2:** ¿alguna ejecución del backfill necesitó más de un intento? ¿Dónde lo ves en Kestra?
 
-_(tu respuesta)_
+Kestra completó cuatro ejecuciones del backfill con las fechas del 2, 9, 16 y 23 de noviembre. La ejecución manual necesitó tres intentos. La cantidad se consulta en la tarea `registrar_clima`.
 
 **Si terminas antes:** si la estación estuvo caída dos semanas seguidas, ¿subirías `maxAttempts` a 50, o harías un backfill cuando vuelva? ¿Qué problema resuelve cada uno?
 
-_(tu respuesta)_
+Haría backfill al recuperar la estación. Los reintentos cortos resuelven fallas transitorias y el backfill recupera fechas que ya se perdieron.
 
 ## Ejercicio 3: el flow de tu propio proyecto
 
@@ -113,23 +113,23 @@ Usa el mismo patrón de los Ejercicios 1 y 2, aplicado a la ingesta de tu proyec
 
 Confirma con `docker images` que la imagen de tu proyecto existe en tu máquina (si no, vuelve a construirla con `docker build -t <nombre>:<tag> .`). Completa `id`, `namespace`, `containerImage` con el nombre y el tag de tu imagen, y el comando que corre tu script con la ruta completa de su `WORKDIR` (por ejemplo, `python /app/ingesta.py`): Kestra corre los comandos en su propia carpeta de trabajo, no en la de tu imagen. `pullPolicy: NEVER` le dice a Kestra que use la imagen local en vez de buscarla en Docker Hub.
 
-_(tu id, namespace e imagen)_
+`proyecto.ecu911.ingesta_snapshot`, imagen `ecu911-ingesta:local`. [Flow del proyecto](../../psets/proyecto/orquestacion/flow_proyecto.yml)
 
 ### Paso 2: decide el retry (5 minutos)
 
 Piensa en tu fuente de datos: ¿es una API externa que a veces no responde? ¿un archivo que a veces todavía no está listo? Decide `maxAttempts` e `interval` según qué tan probable y qué tan larga es esa falla, y descomenta el bloque `retry`.
 
-_(tu decisión de retry, y por qué)_
+Hasta tres intentos con diez segundos de intervalo para fallas transitorias del montaje. Si la fuente semanal o mensual falta, hay que publicarla o ejecutar después.
 
 ### Paso 3: agrega el trigger Schedule (6 minutos)
 
 Descomenta el bloque `triggers` y elige una expresión cron con la frecuencia que tenga sentido para tu proyecto. No todos los proyectos necesitan correr todos los días.
 
-_(tu expresión cron, y por qué esa frecuencia)_
+`0 6 * * *` en `America/Guayaquil` para confirmar diariamente que la instantánea está lista antes del proceso batch.
 
 Súbelo desde la raíz de tu fork con `bash laboratorios/semana-04-sesion-01/starter/subir_a_kestra.sh psets/proyecto/orquestacion/flow_proyecto.yml` (sin scripts: ya están en la imagen) y ejecútalo manualmente al menos una vez para confirmar que corre sin errores.
 
-_(qué verificaste, y si encontraste algún error)_
+El flow lee `origen.csv` desde su namespace y entrega `emergencias.csv` como artefacto de ejecución. Descargué ese artefacto a `data/raw/emergencias.csv` para el diagnóstico.
 
 ## Al terminar
 
@@ -147,4 +147,4 @@ Ya tienes tu pipeline de ingesta corriendo solo, todos los días o con la frecue
 
 Pregunta: ¿cómo sabes si los datos que trajo son datos buenos, o datos con problemas que ningún error de ejecución te va a avisar?
 
-_(tu respuesta)_
+Validaría esquema, fechas, tipos, duplicados y recuentos. Una ejecución exitosa solo confirma que el proceso terminó.

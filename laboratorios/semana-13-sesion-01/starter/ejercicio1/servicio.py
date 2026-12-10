@@ -29,7 +29,7 @@ if os.environ.get("CARGAR_MODELO", "si") == "si":
     import mlflow.sklearn
     from mlflow import MlflowClient
 
-    registrado=MlflowClient().get_model_version_by_alias(NOMBRE, ALIAS)
+    registrado = MlflowClient().get_model_version_by_alias(NOMBRE, ALIAS)
     version_servida = registrado.version
     modelo = mlflow.sklearn.load_model(f"models:/{NOMBRE}/{version_servida}")
 
@@ -56,4 +56,4 @@ def predecir(viaje: Viaje):
     datos = agregar_features(pd.DataFrame([viaje.model_dump()]))
     tarifa = modelo.predict(datos[NUMERICAS + YA_LISTAS + CATEGORICAS])[0]
 
-    return {"tarifa_estimada": round(float(tarifa), 2)}
+    return {"tarifa_estimada": round(float(tarifa), 2), "version_modelo": version_servida}

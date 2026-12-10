@@ -18,17 +18,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿por qué un modelo puede entrenar sin ningún error y producir métricas razonables, aunque los datos de entrada tengan problemas serios de calidad?**
 
-_(tu respuesta)_
+Un modelo puede aprender patrones de duplicados, fechas mal interpretadas o etiquetas sesgadas y aun así dar buenas métricas si la evaluación contiene los mismos problemas.
 
 **El artículo distingue varias dimensiones de calidad de datos. ¿Cuál te parece más difícil de detectar solo con un vistazo rápido al dataset, sin código?**
 
-_(tu respuesta)_
+La completitud semántica. Un texto como N/D puede verse válido para el tipo de columna y representar un dato faltante.
 
 ## Pregunta de apertura
 
 Tu modelo entrena sin ningún error, y las métricas se ven razonables. ¿Eso significa que los datos de entrada estaban bien?
 
-_(tu respuesta)_
+Hay que contrastar las entradas con el esquema y con el significado de sus valores antes de interpretar las métricas.
 
 ## Ejercicio 1: diagnóstico completo de un archivo de sensores
 
@@ -36,33 +36,33 @@ Notebook: [`starter/ejercicio1_diagnostico.ipynb`](./starter/ejercicio1_diagnost
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** sin el TODO 1, el notebook dice que quedan 10 filas. Mirando el CSV, ¿cuántas esperas que queden después de quitar las filas repetidas, y con qué método de pandas las contarías antes de quitarlas?
 
-_(tu respuesta)_
+Quedan 8 filas. `datos.duplicated().sum()` cuenta los dos duplicados exactos.
 
 **Respuesta 2 (TODO 2 y 3):** `isna()` va a contar 1 temperatura faltante. ¿Cuántas esperas después de convertir `temperatura` a número con `errors="coerce"`, y de dónde sale la diferencia?
 
-_(tu respuesta)_
+Quedan 2 temperaturas faltantes. La vacía ya se contaba. N/D se convirtió a NaN.
 
 **Respuesta 3 (TODO 4):** sin el TODO 4, el notebook convierte las fechas con `pd.to_datetime` sin indicar formato. ¿Qué fecha le asignó a S3 (`01/02/2026`) y a S8 (`03/02/2026`)? ¿Apareció algún error?
 
-_(tu respuesta)_
+Pandas interpretó S3 como 2 de enero y S8 como 2 de marzo con la interpretación por defecto de esas cadenas. La fecha de S3 quedó mal sin error. Con formato día/mes, quedan 1 y 3 de febrero.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota los números que no esperabas)_
+Ocho filas únicas, dos temperaturas ausentes después de convertir y todas las fechas normalizadas en febrero.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Una conversión exitosa también puede interpretar mal un valor ambiguo, como una fecha con barras.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Dejé por escrito el razonamiento individual.
 
 ## Ejercicio 2: pedidos de una tienda
 
@@ -70,15 +70,15 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_pedidos.ipynb`](./starter/ejerc
 
 **Respuesta 1:** la columna `monto` usa dos marcadores distintos para un dato que no existe. ¿Cuáles son, y cuántos de ellos contó `isna()` antes de convertir?
 
-_(tu respuesta)_
+`sin dato` y `-`. Los dos son texto antes de la conversión, así que `isna()` no contó ninguno.
 
 **Respuesta 2:** después de quitar los duplicados, el TODO 5 encuentra un `pedido_id` que todavía aparece dos veces. ¿Por qué `duplicated()` no lo marcó? ¿Qué necesitarías saber del negocio para decidir cuál de las dos filas conservar?
 
-_(tu respuesta)_
+Las dos filas de P07 tienen montos distintos. Para elegir se necesita una fuente con la última revisión válida o el comprobante.
 
 **Si terminas antes:** `cantidad` también tiene faltantes, pero `dtypes` la muestra como `float64` aunque todas sus cantidades son enteras. ¿Por qué?
 
-_(tu respuesta)_
+NaN requiere una representación que admite `float64` en el tipo clásico de pandas. El entero anulable `Int64` preserva enteros y ausentes.
 
 ## Ejercicio 3: diagnóstico del dataset de tu proyecto
 
@@ -100,7 +100,7 @@ Responde las preguntas de cada sección del notebook. Para cada problema encontr
 
 **Ruta de tu notebook de diagnóstico en tu fork:**
 
-_(tu respuesta)_
+[Diagnóstico de ECU911](../../psets/proyecto/calidad/diagnostico_proyecto.ipynb). El script [limpiar.py](../../psets/proyecto/calidad/limpiar.py) aplica las decisiones de calidad sin abrir el notebook.
 
 ## Antes de la próxima sesión
 
@@ -108,4 +108,4 @@ Ya diagnosticaste los problemas de calidad de tu dataset.
 
 Pregunta: ¿cómo decides, con evidencia y no solo con intuición, qué variables de ese dataset ayudan a predecir lo que tu proyecto necesita predecir, y cuáles solo parecen ayudar?
 
-_(tu respuesta)_
+Exploraría relaciones y faltantes, comprobaría disponibilidad antes de predecir y evaluaría las features con una división temporal.

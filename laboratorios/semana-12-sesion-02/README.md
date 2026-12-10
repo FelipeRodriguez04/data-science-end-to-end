@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué pasos separan un modelo entrenado en un notebook de un modelo que otra aplicación puede usar?**
 
-_(tu respuesta)_
+Exportar el pipeline ajustado, definir el contrato de entrada y salida, cargarlo al iniciar la API y verificar predicciones y validaciones.
 
 **¿Para qué usa el artículo un contenedor, si el servicio ya corre en la máquina de quien lo escribió?**
 
-_(tu respuesta)_
+El contenedor fija el entorno del servicio y permite reproducirlo desde otra máquina con los mismos artefactos.
 
 ## Pregunta de apertura
 
 La sesión pasada, la app leía las tarifas de una tabla calculada de noche. Cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+Un endpoint en línea recibe el origen y destino y produce la tarifa cuando llega la petición.
 
 ## Ejercicio 1: la tarifa, como servicio
 
@@ -103,15 +103,15 @@ Las tres pruebas de `test_servicio.py` pasan; la tarifa 20,0 de esas pruebas pro
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Conservo la misma preparación entrenada y valido cada entrada en el borde del servicio.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: el fraude, en el momento del pago
 
@@ -230,4 +230,4 @@ El valor 7,0791 es una estimación continua de emergencias por cantón y día. E
 
 Tu servicio carga `modelo.joblib`, el archivo que exportaste hoy. Si la semana que viene reentrenas y vuelves a exportar, el archivo se reemplaza. Si mañana un usuario reclama por una predicción de hoy, ¿cómo sabrías qué modelo la produjo? ¿Y cómo volverías al modelo anterior si el nuevo resulta peor?
 
-_(tu respuesta)_
+Necesito una versión inmutable del modelo, el identificador de corrida y un registro de la versión que respondió esa petición.

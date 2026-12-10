@@ -1,0 +1,28 @@
+id: ingesta_snapshot
+namespace: proyecto.ecu911
+
+tasks:
+  - id: ingerir
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ecu911-ingesta:local
+    namespaceFiles:
+      enabled: true
+      include:
+        - origen.csv
+    outputFiles:
+      - emergencias.csv
+    retry:
+      type: constant
+      maxAttempts: 3
+      interval: PT10S
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      pullPolicy: NEVER
+    commands:
+      - python /app/ingesta/ingerir.py origen.csv --destino emergencias.csv
+
+triggers:
+  - id: corte_diario
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 6 * * *"
+    timezone: America/Guayaquil

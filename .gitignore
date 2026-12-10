@@ -54,3 +54,10 @@ psets/proyecto/servicio/modelo_metadata.json
 predicciones.jsonl
 cobros.csv
 modelo_version.txt
+
+# Artefactos de ejecución de los laboratorios de dbt y Spark
+**/.user.yml
+**/logs/dbt.log*
+/laboratorios/semana-06-sesion-01/starter/resumen_envios/
+/laboratorios/semana-06-sesion-01/starter/resumen_por_categoria/
+**/logs/query_log.sql

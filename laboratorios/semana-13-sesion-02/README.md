@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿por qué no alcanza con vigilar la salud y el volumen de peticiones del servicio? ¿Qué hay que medir además?**
 
-_(tu respuesta)_
+Un servicio puede responder rápido y predecir mal. También mediría error, cobertura y costo una vez que llega la verdad.
 
 **El artículo dice que la verdad (ground truth) a veces llega con demora, o no llega. ¿Qué propone medir mientras tanto?**
 
-_(tu respuesta)_
+Mientras llega la verdad, vigilaría la distribución de entradas y scores, faltantes y la proporción superando el umbral.
 
 ## Pregunta de apertura
 
 Tu servicio responde en unos milisegundos, `/salud` dice que todo está bien, y cada tarifa dice qué versión la calculó. ¿Qué le pasa a un modelo que responde rápido pero cada vez peor? ¿Cómo te enterarías?
 
-_(tu respuesta)_
+El estado HTTP y la latencia miden operación técnica. El desempeño predictivo requiere los cobros reales.
 
 ## Ejercicio 1: la tarifa, instrumentada
 
@@ -43,37 +43,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** los 1156 viajes recibieron su tarifa. ¿Qué dicen `/metricas` y `desempeno.py`? ¿Qué podrías afirmar sobre el servicio en noviembre?
 
-_(tu respuesta)_
+Antes de instrumentar, la API entregaba tarifas, pero las peticiones exitosas solo demostraban disponibilidad. Sin unir predicciones con cobros no se puede afirmar cuál fue el MAE.
 
 **Respuesta 2 (TODO 1 y 2):** antes de correr la simulación, ¿qué latencia p95 esperas, y cuántos errores de validación? ¿Esperas que la latencia cambie entre la primera y la última semana del mes?
 
-_(tu respuesta)_
+Esperaba p95 de pocos milisegundos en una prueba local y tres errores de validación preparados por el simulador. La latencia puede variar con máquina y carga.
 
 **Respuesta 3 (TODO 3):** el servicio devuelve `id_prediccion` y lo guarda en el registro. ¿Para qué lo necesita el sistema de cobros? ¿Qué pasaría si solo se guardaran la fecha y la tarifa estimada?
 
-_(tu respuesta)_
+El ID une cada predicción con su tarifa cobrada, aunque coincidan horas o tarifas estimadas entre varios viajes.
 
 **Respuesta 4 (TODO 4):** el MAE en prueba de la versión 1 fue 1.17. Antes de correr `desempeno.py`, ¿qué esperas para cada semana de noviembre?
 
-_(tu respuesta)_
+Esperaba MAE cerca de 1,17 si noviembre se parecía al conjunto de prueba. La simulación permite verificar esa hipótesis por semana.
 
 **Lo que mostró el monitoreo:**
 
-_(anota la latencia p95, los errores de validación y de servidor, y el MAE de cada semana)_
+1.159 peticiones, 3 errores de validación y 0 de servidor. El p95 local fue 10,48 ms. El MAE de las semanas del 2, 9, 16 y 23 de noviembre fue 1,179, 1,340, 4,292 y 4,304.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+La latencia y los códigos de error responden por el sistema. El MAE verificado contra cobros responde por la calidad del modelo.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: el fraude, cuando la verdad tarda tres semanas
 
@@ -129,4 +129,4 @@ Las **16 pruebas del proyecto pasan**. En una reproducción histórica con el bo
 
 Desde el 16 de noviembre, el modelo de la tarifa se equivoca casi cuatro veces más que en prueba. Los viajes que recibe el servicio son del mismo tipo que los de octubre: las mismas zonas, las mismas distancias, las mismas horas. ¿Qué cambió, entonces? ¿Lo hubieras detectado mirando solo los viajes que llegan?
 
-_(tu respuesta)_
+Compararía el error por grupos y fecha junto con las distribuciones de entrada. Que los viajes sean similares y cambie el error apunta a investigar deriva conceptual.

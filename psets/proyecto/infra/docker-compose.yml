@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: ecu911
+      POSTGRES_PASSWORD: ecu911_local
+      POSTGRES_DB: ecu911
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U ecu911 -d ecu911']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - ecu911_db:/var/lib/postgresql/data
+
+  ingesta:
+    build: ..
+    image: ecu911-ingesta:local
+    environment:
+      PGHOST: postgres
+      PGUSER: ecu911
+      PGPASSWORD: ecu911_local
+      PGDATABASE: ecu911
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - "${ECU911_ENTRADA:-../data/entrada}:/entrada:ro"
+      - "../data:/app/data"
+
+volumes:
+  ecu911_db:

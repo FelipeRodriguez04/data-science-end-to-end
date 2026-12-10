@@ -21,17 +21,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué hace un analytics engineer que no hace ni un ingeniero de datos puro ni un analista puro?**
 
-_(tu respuesta)_
+Convierte fuentes crudas en modelos analíticos reutilizables, con definiciones, documentación y pruebas para sus consumidores.
 
 **El artículo describe el flujo de trabajo de dbt (escribir SQL, dbt lo convierte en tablas o vistas). ¿Qué gana ese SQL por vivir dentro de un proyecto de dbt en vez de pegarse directo en una consola de SQL?**
 
-_(tu respuesta)_
+Gana control de versiones, pruebas, linaje, orden de ejecución y reutilización a través de `ref()`.
 
 ## Pregunta de apertura
 
 Imagina un solo archivo SQL de 200 líneas: limpia los datos crudos, calcula columnas de negocio, une varias tablas y agrega el resultado final, todo en una sola consulta con subconsultas anidadas. Funciona. ¿Por qué no dejarlo así?
 
-_(tu respuesta)_
+Separaría la estandarización de fuente, la definición de métricas y la salida del reporte para verificar cada etapa por separado.
 
 ## Ejercicio 1: pedidos por ciudad, en tres capas
 
@@ -46,37 +46,37 @@ dbt test --profiles-dir .
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** si `stg_pedidos` solo selecciona columnas de `raw_pedidos`, sin ningún cálculo, ¿qué sentido tiene un modelo aparte en vez de consultar `raw_pedidos` directamente?
 
-_(tu respuesta)_
+Fija el nombre y las columnas que consume el resto del proyecto. Así el formato crudo puede cambiar y se repara la traducción en un lugar.
 
 **Respuesta 2 (TODO 2):** ¿sobre qué columna de `stg_pedidos` pondrías la prueba `unique`? ¿Qué tendría que pasar en `pedidos.csv` para que falle?
 
-_(tu respuesta)_
+Sobre `id_pedido`. Falla si dos filas del staging comparten el mismo identificador.
 
 **Respuesta 3 (TODO 3):** mira el orden en que `dbt run` construyó los modelos. ¿Por qué `int_pedidos_con_cliente` salió primero, antes que los modelos de staging de los que depende? ¿Qué cambia con `ref()`?
 
-_(tu respuesta)_
+Antes, dbt no conocía la dependencia porque la consulta referenciaba tablas crudas. Con `ref()` ordena los modelos de staging antes del intermedio.
 
 **Respuesta 4 (TODO 4):** si mañana cambias cómo se calcula `monto_total` en el modelo intermedio, ¿tienes que tocar también el mart?
 
-_(tu respuesta)_
+Puede conservarse mientras la columna `monto_total` mantenga su contrato. La definición cambia en el modelo intermedio.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota el orden de `dbt run` antes y después del TODO 3, y lo que no esperabas)_
+Con los `ref()` se construyen los dos modelos de staging, luego el intermedio y finalmente el mart. Se verificaron los cuatro modelos y sus cuatro pruebas.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+El contrato del staging deja claro qué cantidad y clave tienen disponibles los modelos posteriores.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Dejé por escrito el razonamiento individual.
 
 ## Ejercicio 2: ventas por categoría, en tres capas
 
@@ -93,15 +93,15 @@ python3 comprobar.py
 
 **Respuesta 1:** ¿qué prueba falló primero, y qué fila de `ventas.csv` la hizo fallar?
 
-_(tu respuesta)_
+`unique_stg_ventas_id_venta`, por dos filas idénticas del `id_venta=4` con cinco unidades de P1.
 
 **Respuesta 2 (TODO 5):** corregiste la causa en `stg_ventas`, no en `ventas.csv`. ¿Por qué ahí y no en el archivo, si el archivo es el que está mal?
 
-_(tu respuesta)_
+Así conservamos evidencia cruda y aplicamos la misma regla cuando llega un archivo nuevo.
 
 **Si terminas antes:** sin el TODO 5, ¿cuánto daba el monto de papelería en el mart, y cuánto da después? ¿Qué habría pasado con ese número si nadie hubiera escrito la prueba?
 
-_(tu respuesta)_
+Papelería daba 122,00 y después 109,50. La fila duplicada de P1 agregaba 12,50, un sobreconteo que podía llegar al reporte.
 
 ## Ejercicio 3: modela en capas los datos de tu propio proyecto
 
@@ -111,13 +111,13 @@ Usa el mismo patrón de los Ejercicios 1 y 2 (staging, intermedia, marts), aplic
 
 Renombra `models/staging/stg_TODO.sql` a `stg_<tu_tabla>.sql`, selecciona las columnas de tu tabla cruda, y agrega al menos una prueba (`unique` o `not_null`) en `schema.yml` sobre la columna que identifica cada fila.
 
-_(tu modelo de staging y la prueba que elegiste)_
+`stg_emergencias` prueba que la clave `id_canton_dia` exista y sea única.
 
 ### Paso 2: intermedia y marts (13 minutos)
 
 Renombra y completa `models/intermedia/int_TODO.sql` con una transformación o combinación de tablas de staging (usando `{{ ref(...) }}`), y `models/marts/marts_TODO.sql` con la agregación final que responda una pregunta real de tu proyecto.
 
-_(tus modelos y qué pregunta responde tu marts)_
+`int_emergencias_diarias` suma por fecha y el mart responde cuántas emergencias hubo por mes. [Proyecto dbt](../../psets/proyecto/warehouse/dbt/dbt_project.yml)
 
 Corre y prueba tu proyecto:
 
@@ -126,7 +126,7 @@ dbt run --profiles-dir .
 dbt test --profiles-dir .
 ```
 
-_(qué mostró `dbt run`, y si alguna prueba falló)_
+Ejecuté `dbt build --profiles-dir .` para construir y probar las capas sobre el warehouse local.
 
 ## Antes de la próxima sesión
 
@@ -134,4 +134,4 @@ Ya tienes tus datos organizados en capas, con pruebas que fallan si algo se romp
 
 Pregunta: todo lo que hiciste hasta ahora (warehouse, capas, pruebas) asume que tus datos caben enteros en la memoria de tu computadora. ¿Qué pasa el día en que el historial completo de tu proyecto ya no cabe?
 
-_(tu respuesta)_
+Puedo procesar por particiones y comparar el agregado de Spark con el resultado SQL.

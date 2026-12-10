@@ -12,11 +12,11 @@ Lectura:
 
 **¿Qué pasos sugiere el artículo antes de convertir un problema de negocio en un proyecto de machine learning?**
 
-_(tu respuesta)_
+Identificar usuario y decisión, definir una salida y un horizonte medibles, revisar datos disponibles y acordar una métrica y una línea base.
 
 **¿Por qué, según el artículo, a veces conviene preferir una solución basada en reglas simples en vez de un modelo?**
 
-_(tu respuesta)_
+Una regla puede resolver la decisión con menor costo de operación y mayor trazabilidad. Primero mediría qué valor adicional podría aportar un modelo.
 
 ## Ejercicio 1: un servicio de streaming
 
@@ -24,15 +24,15 @@ Enunciado: un servicio de streaming quiere reducir cuántos usuarios cancelan su
 
 **Respuesta 1, antes de ver la solución:** ¿qué predicción concreta usarías aquí, en una sola frase?
 
-_(tu respuesta)_
+Estimar hoy la probabilidad de que una suscripción activa se cancele en los próximos 30 días.
 
 **Respuesta 2:** si el umbral de decisión bajara de 70% a 30%, ¿a cuántos más usuarios se contactaría, y qué le pasaría al costo del equipo de retención?
 
-_(tu respuesta)_
+Se sumarían los usuarios con probabilidades desde 30 % hasta menos de 70 %. Para contar personas hace falta la distribución de scores. A mayor cantidad de contactos, mayor costo si el costo unitario se mantiene.
 
 **La formulación completa, tal como la resuelvo yo:**
 
-_(anota aquí la predicción, los datos, la métrica de éxito y el umbral de decisión, mientras se revisan en clase)_
+Usaría actividad, pagos y cancelaciones históricas. Mediría cancelaciones evitadas y costo por retención contra un grupo sin contacto. Empezaría con 70 % en una prueba acotada y ajustaría según el beneficio y la capacidad del equipo.
 
 ## Ejercicio 2: una universidad
 
@@ -40,29 +40,29 @@ Enunciado: una universidad quiere identificar a qué estudiantes ofrecerles tuto
 
 **Respuesta 1, antes de ver la solución:** ¿qué dato hace falta aquí que no estaba disponible en el Ejercicio 1?
 
-_(tu respuesta)_
+Hace falta un registro longitudinal que permita distinguir abandono, pausa autorizada y graduación, y saber quién recibió tutoría y cuándo.
 
 **Respuesta 2:** si el umbral de decisión fuera 90% en vez de 60%, ¿qué tipo de estudiante se quedaría sin tutoría que sí la necesitaba?
 
-_(tu respuesta)_
+Una persona con riesgo estimado de 75 %. Con 60 % recibe la oferta y con 90 % queda fuera.
 
 **La formulación completa, tal como la resuelvo yo:**
 
-_(anota aquí la predicción, los datos, la métrica de éxito y el umbral de decisión, mientras se revisan en clase)_
+Predecir abandono en el próximo período con asistencia, matrícula y calificaciones disponibles a tiempo. Evaluar permanencia frente a la oferta actual. Empezar con un umbral de 60 % y confirmar cupos y falsos negativos con el equipo de tutoría.
 
 ## Durante el ConcepTest
 
 **Tu voto** (A, B o C):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+El umbral determina la acción. Su evaluación debe contemplar cuántas intervenciones se pueden atender y cuánto cuesta omitir un caso.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Dejé por escrito el razonamiento individual.
 
 ## Ejercicio 3: tu propio proyecto
 
@@ -70,23 +70,23 @@ Usa exactamente el mismo formato de los Ejercicios 1 y 2, aplicado a tu proyecto
 
 **Respuesta:** ¿qué necesitas predecir exactamente? Debe ser un evento o valor concreto y medible, no el objetivo de negocio completo.
 
-_(tu respuesta)_
+Al cierre del día t, estimar la demanda de emergencias por cantón a t+3 para apoyar la planificación. El proyecto final plantea además alertas de demanda alta a t+3 y t+7.
 
 **Datos:** ¿qué datos necesitas para esa predicción? ¿Existen ya, o hay que conseguirlos?
 
-_(tu respuesta)_
+Usar el histórico diario por cantón de ECU911 y un calendario de feriados. La tabla agregada ya está disponible. Para medir el impacto operativo hacen falta registros de decisiones de capacidad y cobertura.
 
 **Métrica de éxito:** ¿cómo medirás si el proyecto funcionó? Debe ser verificable con datos existentes, idealmente con un punto de comparación (grupo de control o línea base).
 
-_(tu respuesta)_
+Medir el MAE frente a la mediana de entrenamiento y, en una evaluación operativa, comparar la cobertura de turnos de alta demanda con la planificación habitual.
 
 **Umbral de decisión:** ¿en qué punto esa predicción se convierte en una acción? ¿Por qué ese punto y no otro? Nombra qué tipo de error (falsa alarma o caso no detectado) es cuesta más caro a tu proyecto.
 
-_(tu respuesta)_
+Propondría revisión al superar el percentil 90 histórico del cantón, calculado antes del período evaluado. La subestimación puede dejar capacidad insuficiente. Revisaría también cuántas alertas puede atender el equipo.
 
 
 ## Antes de la próxima sesión
 
 Pregunta: ya tienes una predicción concreta y una métrica medible, ¿pero es realista conseguir esos datos, y hay evidencia de que el negocio va a actuar sobre esa predicción?
 
-_(tu respuesta)_
+Los conteos y el calendario permiten probar el pronóstico. La capacidad de actuar y los costos deben validarse con el equipo de planificación antes del uso operativo.

@@ -1,0 +1,7 @@
+ecu911_laboratorio:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../ecu911.duckdb
+      threads: 1

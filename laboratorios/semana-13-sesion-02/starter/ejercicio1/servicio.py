@@ -48,26 +48,15 @@ class Metricas:
         self.codigos.append(codigo)
 
     def resumen(self):
-
-        p95=p99=None
-        error_validacion=error_servidor=0
-
-        if self.latencias_ms:
-            p95 = round(np.percentile(self.latencias_ms, 95), 2)
-            p99 = round(np.percentile(self.latencias_ms, 99), 2)
-
-        for codigo in self.codigos:
-            if codigo==422:
-                error_validacion += 1
-            elif codigo==500:
-                error_servidor += 1
-
         return {
-            'volumen_peticiones': len(self.codigos),
-            'error_validacion_datos': error_validacion,
-            'error_servidor': error_servidor,
-            'latencia_p95_ms': p95,
-            'latencia_p99_ms': p99,
+            "peticiones": len(self.codigos),
+            "errores_validacion": self.codigos.count(422),
+            "errores_servidor": sum(codigo >= 500 for codigo in self.codigos),
+            **{
+                f"latencia_p{p}_ms": round(float(np.percentile(self.latencias_ms, p)), 2)
+                if self.latencias_ms else None
+                for p in (50, 95, 99)
+            },
         }
 
 
@@ -82,12 +71,13 @@ async def medir(request: Request, call_next):
     if request.url.path != "/predecir":
         return await call_next(request)
 
-    inicio=time.perf_counter()
-
-    resultado = await call_next(request)
-    tiempo_respuesta=(time.perf_counter() - inicio) *1000
-
-    metricas.registrar(tiempo_respuesta, resultado.status_code)
+    inicio = time.perf_counter()
+    codigo = 500
+    try:
+        resultado = await call_next(request)
+        codigo = resultado.status_code
+    finally:
+        metricas.registrar((time.perf_counter() - inicio) * 1000, codigo)
 
     return resultado
 
@@ -122,7 +112,7 @@ def predecir(viaje: Viaje):
         "id_prediccion": id_prediccion,
         "prediccion_created_at": datetime.now().isoformat(),
         "version_modelo": version_modelo,
-        "request_data": viaje.model_dump_json(),
+        **viaje.model_dump(mode="json"),
         "tarifa_estimada": tarifa,
     }
 

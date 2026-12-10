@@ -30,17 +30,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué tres cosas hay que versionar en un proyecto de machine learning, y con qué herramienta versiona el autor cada una?**
 
-_(tu respuesta)_
+Versionaría código con Git, datos con una referencia reproducible y su huella, y corridas y artefactos con MLflow.
 
 **¿Por qué no alcanza con Git para versionar los datos?**
 
-_(tu respuesta)_
+Git maneja bien código y metadatos. Los archivos grandes suelen conservarse en almacenamiento externo, con identidad y versión recuperables desde la corrida.
 
 ## Pregunta de apertura
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
-_(tu respuesta)_
+Compararía commits, huellas del CSV, partición, parámetros, semillas, dependencias y métrica.
 
 ## Ejercicio 1: registrar cada corrida con MLflow
 
@@ -72,15 +72,15 @@ Cada corrida usa 2.380 filas de entrenamiento y 595 de prueba. El experimento co
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Dos corridas son comparables si puedo reconstruir sus entradas, configuración y evaluación.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: comparar con evidencia y elegir
 
@@ -108,8 +108,8 @@ Usa tu `pipeline_proyecto.py` y los modelos que entrenaste en las dos sesiones d
 
 Entregables completados junto al pipeline:
 
-- [experimentos_proyecto.ipynb](../semana-09-sesion-02/plantilla-pipeline/experimentos_proyecto.ipynb), ejecutado de principio a fin.
-- [corridas_proyecto.csv](../semana-09-sesion-02/plantilla-pipeline/corridas_proyecto.csv), exportado de las cuatro corridas de esa ejecución.
+- [experimentos_proyecto.ipynb](../../psets/proyecto/modelado/experimentos_proyecto.ipynb), ejecutado de principio a fin.
+- [corridas_proyecto.csv](../../psets/proyecto/modelado/corridas_proyecto.csv), exportado de las cuatro corridas de esa ejecución.
 
 Experimento de MLflow: `ecu911-volumen-emergencias-t3`. Para repetirlo, abre el notebook en el contenedor y usa **Run All** con el servidor de MLflow activo. Cada ejecución crea cuatro corridas nuevas; el CSV incluye exclusivamente las de la ejecución actual.
 

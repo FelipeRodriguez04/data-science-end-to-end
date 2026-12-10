@@ -79,3 +79,11 @@ def construir_preparacion():
         ]), CATEGORICAS),
         ("ya_listas", "passthrough", YA_LISTAS),
     ], sparse_threshold=1.0)
+
+
+if __name__ == "__main__":
+    X_ent, X_prueba, _, _ = cargar_y_dividir()
+    preparacion = construir_preparacion()
+    print("Entrenamiento:", preparacion.fit_transform(X_ent).shape)
+    print("Prueba:", preparacion.transform(X_prueba).shape)
+    print("Columnas:", preparacion.get_feature_names_out().tolist())

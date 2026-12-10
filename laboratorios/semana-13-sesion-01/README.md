@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la gobernanza de modelos, y qué componentes la forman?**
 
-_(tu respuesta)_
+La gobernanza asigna responsables y reglas para registrar, aprobar, desplegar, monitorear, revertir y retirar modelos.
 
 **El artículo pide un inventario central de modelos. ¿Qué datos tendría que tener ese inventario sobre cada modelo, y para qué los necesita alguien que no lo entrenó?**
 
-_(tu respuesta)_
+El inventario necesita dueño, objetivo, datos y artefacto versionados, métricas, aprobación, alias y dependientes. Ayuda a auditar y reproducir el servicio.
 
 ## Pregunta de apertura
 
 La sesión pasada, tu servicio cargaba `modelo.joblib`. Si la semana que viene reentrenas y vuelves a exportar, el archivo se reemplaza. Si mañana un usuario reclama por una predicción de hoy, ¿cómo sabrías qué modelo la produjo? ¿Y cómo volverías al modelo anterior si el nuevo resulta peor?
 
-_(tu respuesta)_
+El archivo reemplazado pierde la identidad anterior. Un registro con versiones y un log por predicción permiten reconstruirla.
 
 ## Ejercicio 1: la tarifa, con registro
 
@@ -43,37 +43,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** `registrar_modelo.py` dice `Version None`, `versiones.py` no imprime nada y `promover.py` termina con un error. ¿Qué dice el error, y qué te dice sobre lo que hay en el registro?
 
-_(tu respuesta)_
+Al faltar una versión registrada, el alias no puede apuntar a una versión del modelo. El artefacto de corrida todavía no aparece como versión en Models.
 
 **Respuesta 2 (TODO 1):** registra dos versiones, una con 64 neuronas y otra con 8. Antes de correr `versiones.py`, ¿cuántas versiones esperas ver, y qué pasó con la primera cuando registraste la segunda?
 
-_(tu respuesta)_
+Cada entrenamiento crea una versión y deja la anterior recuperable. Los números dependen de cuántas versiones existan en el registro.
 
 **Respuesta 3 (TODO 2 y 3):** pon `produccion` en la versión 2 y levanta el servicio (`uvicorn servicio:app --port 8000`). ¿Qué versión dice `/salud`? Ahora mueve el alias a la versión 1 sin reiniciar uvicorn: ¿qué versión responde el servicio? ¿Y después de reiniciarlo?
 
-_(tu respuesta)_
+`/salud` informa la versión cargada al iniciar. Cambiar el alias modifica cuál cargará el próximo arranque del servicio.
 
 **Respuesta 4 (TODO 4):** las pruebas usan un modelo de prueba y una versión inventada, `"7"`, sin servidor de MLflow. ¿Qué prueba falla antes del `TODO 4`, y qué comprueba que el `/salud` no comprobaba?
 
-_(tu respuesta)_
+Falla la prueba de que cada respuesta indique la versión. La prueba sustituye el modelo y exige que la predicción devuelva también la versión ficticia 7.
 
 **Lo que respondió el servicio:**
 
-_(anota la tarifa del viaje de Midtown al aeropuerto con la versión 2 y con la versión 1, y qué dijo `version_modelo` en cada caso)_
+El registro local asignó versiones 4 y 5. Tras promover la versión 5 y cargar el servicio, el viaje Midtown–JFK devolvió 69,98 y `version_modelo=5`. Tras promover la versión 4 y recargar, devolvió 70,07 y `version_modelo=4`.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+El alias decide qué versión adoptar. El identificador numérico dice cuál generó una respuesta específica.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: el ciclo de vida del modelo de fraude
 
@@ -175,4 +175,4 @@ Respuesta real del ejemplo sintético:
 
 Tu servicio responde en unos milisegundos, `/salud` dice que todo está bien, y cada tarifa dice qué versión la calculó. ¿Qué le pasa a un modelo que responde rápido pero cada vez peor? ¿Cómo te enterarías?
 
-_(tu respuesta)_
+Puede estar saludable como API y degradado como modelo. Hay que enlazar predicciones con cobros para medir su MAE con el tiempo.

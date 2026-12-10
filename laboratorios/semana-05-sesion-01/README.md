@@ -21,17 +21,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué tipo de dato y qué patrón de consulta hacen que un equipo prefiera un data warehouse en vez de un data lake?**
 
-_(tu respuesta)_
+Datos estructurados, un esquema estable y consultas agregadas recurrentes favorecen un warehouse.
 
 **¿Y qué tipo de dato y qué patrón de consulta hacen que un equipo prefiera un data lake?**
 
-_(tu respuesta)_
+Datos heterogéneos que deben conservarse en su formato original y preguntas de exploración todavía abiertas favorecen un lake.
 
 ## Pregunta de apertura
 
 Un equipo de finanzas necesita generar el mismo reporte de ventas todos los lunes, con columnas fijas (fecha, producto, monto), para cargarlo directo a un dashboard. Un equipo de machine learning recolecta clics, logs de la aplicación e imágenes de producto, en formatos distintos, sin saber todavía qué de todo eso va a usar en un modelo futuro. ¿Cuál de los dos necesita un data warehouse, y cuál un data lake?
 
-_(tu respuesta)_
+Finanzas necesita consultas repetibles y un esquema estable. Exploración puede guardar primero las fuentes sin transformarlas.
 
 ## Ejercicio 1: un warehouse local con pedidos y clientes
 
@@ -44,37 +44,37 @@ python3 ejercicio1_warehouse.py
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** sin el TODO 1, `SHOW TABLES` sale vacío y aun así el Paso 3 devuelve filas. ¿De dónde las está leyendo? ¿Qué cambia cuando `pedidos` es una tabla del warehouse?
 
-_(tu respuesta)_
+La consulta lee directamente de `read_csv_auto`. Al materializarla en DuckDB existe una tabla consultable aunque el archivo deje de estar en la ruta original.
 
 **Respuesta 2 (TODO 1):** con la tabla ya creada, si alguien edita `pedidos.csv`, ¿la tabla `pedidos` se actualiza sola, o hay que volver a cargarla?
 
-_(tu respuesta)_
+Hay que cargarla de nuevo. `CREATE OR REPLACE TABLE` crea otra instantánea del CSV.
 
 **Respuesta 3 (TODO 3):** sin el TODO 3, el Paso 3 devuelve 10 filas, una por pedido. ¿Cuántas esperas después de agregar por categoría?
 
-_(tu respuesta)_
+Tres filas. Una por electrónica, hogar y ropa.
 
 **Respuesta 4 (TODO 4):** ni `pedidos` ni `clientes` responden por separado "¿cuánto se vendió por ciudad?". ¿Qué instrucción de SQL las combina, y por qué columna?
 
-_(tu respuesta)_
+Un `JOIN` por `id_cliente` permite recuperar la ciudad de cada pedido y agrupar el monto.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota los números que no esperabas)_
+Se cargaron 10 pedidos. Por categoría, electrónica sumó 3.148, hogar 153 y ropa 144. Quito tuvo el mayor monto por ciudad, 2.324,50.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Con una tabla cargada puedo verificar el recuento e importar cambios cuando decida refrescarla.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Dejé por escrito el razonamiento individual.
 
 ## Ejercicio 2: ventas por categoría
 
@@ -86,15 +86,15 @@ python3 ejercicio2_ventas.py
 
 **Respuesta 1:** en el Paso 3 aparece un `id_producto` que no está en `productos.csv`. ¿Cuál, y qué le pasa a esa venta en el `JOIN` del Paso 4?
 
-_(tu respuesta)_
+P9. El `INNER JOIN` deja fuera la venta de cuatro unidades.
 
 **Respuesta 2:** el monto total del Paso 4 no incluye esa venta, y la consulta no dio ningún error. ¿Cómo te darías cuenta de esto en un warehouse con millones de filas?
 
-_(tu respuesta)_
+Compararía conteos por etapa y usaría un `ANTI JOIN` para ver qué claves de ventas no existen en productos.
 
 **Si terminas antes:** ¿qué tipo de `JOIN` conservaría esa venta en el resultado, y qué valor tendría su `categoria`?
 
-_(tu respuesta)_
+Un `LEFT JOIN` desde ventas la conserva y deja su categoría en NULL.
 
 ## Ejercicio 3: el warehouse de tu propio proyecto
 
@@ -104,19 +104,19 @@ Carga el archivo real que tu pipeline orquestado (Semana 4, Sesión 1) genera pa
 
 Reemplaza el nombre del archivo `.duckdb`, la ruta de tu CSV (o el formato que tu proyecto genere) y el nombre de la tabla.
 
-_(tu nombre de archivo `.duckdb` y de tabla elegidos)_
+`ecu911.duckdb`, tabla `raw_emergencias`, a partir de `data/processed/emergencias_limpias.csv`. [Script del warehouse](../../psets/proyecto/warehouse/construir_warehouse.py)
 
 ### Paso 2: primera consulta, cuántas filas cargaste (5 minutos)
 
 Confirma que el número de filas coincide con lo que esperabas de tu archivo de origen.
 
-_(cuántas filas cargaste, y si coincide con lo esperado)_
+El archivo limpio y la tabla coincidieron en 422.912 filas.
 
 ### Paso 3: una agregación que responda una pregunta real de tu proyecto (10 minutos)
 
 Elige una columna categórica de tu dataset y agrégala con `GROUP BY`, pensando en una pregunta que de verdad te interese para tu proyecto, no una agregación arbitraria.
 
-_(tu consulta, qué pregunta responde, y qué encontraste)_
+Agrupé por `cod_canton` y sumé `n_emergencias`. Los códigos `1701` y `0901` acumularon 3.858.572 y 3.057.654 emergencias, respectivamente.
 
 ## Antes de la próxima sesión
 
@@ -124,4 +124,4 @@ Ya tienes tus datos en un warehouse y corriste tus primeras consultas.
 
 Pregunta: si mañana necesitas ese mismo tipo de consulta pero con una columna calculada nueva, y la próxima semana alguien más del equipo necesita otra variación de la misma lógica, ¿qué pasa si cada quien la escribe como un SQL nuevo desde cero?
 
-_(tu respuesta)_
+Haría modelos reutilizables por capas, con dependencias explícitas y pruebas de claves y nulos.

@@ -16,11 +16,11 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la paradoja de la exactitud (accuracy paradox)? ¿Qué métricas recomienda en su lugar?**
 
-_(tu respuesta)_
+Si una clase es rara, acertar siempre la clase frecuente puede dar un accuracy alto con recall cero para los positivos. Usaría recall, precisión y costo de negocio.
 
 **El artículo cita la ley de Goodhart: "cuando una medida se convierte en objetivo, deja de ser una buena medida". ¿Qué ejemplo da, y qué tiene que ver con elegir un modelo por una sola métrica?**
 
-_(tu respuesta)_
+Al optimizar una métrica aislada se pueden empeorar resultados que importan. En fraude, maximizar accuracy puede omitir los fraudes y esconder su costo.
 
 ## Pregunta de apertura
 
@@ -63,23 +63,23 @@ La tabla exportada está en [validacion_taxis.csv](./starter/validacion_taxis.cs
 
 **ConcepTest 1. Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Para estimar el futuro uso una división temporal y preparo cada pliegue usando solo su entrenamiento.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 **ConcepTest 2. Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Miro el costo de fraudes omitidos y el de mandar pagos legítimos a revisión antes de elegir el umbral.
 
 ## Ejercicio 2: el 95% que no detecta nada
 
@@ -107,9 +107,9 @@ Usa tu `pipeline_proyecto.py` y el modelo final de la sesión pasada. Esta vez n
 
 Entregables junto al pipeline de Semana 9:
 
-- [validacion_proyecto.ipynb](../semana-09-sesion-02/plantilla-pipeline/validacion_proyecto.ipynb).
-- [validacion_proyecto_pliegues.csv](../semana-09-sesion-02/plantilla-pipeline/validacion_proyecto_pliegues.csv): cada pliegue, fechas, tamaños, MAE y costo asimétrico.
-- [validacion_proyecto_resumen.csv](../semana-09-sesion-02/plantilla-pipeline/validacion_proyecto_resumen.csv): promedios y desviaciones por esquema y modelo.
+- [validacion_proyecto.ipynb](../../psets/proyecto/modelado/validacion_proyecto.ipynb).
+- [validacion_proyecto_pliegues.csv](../../psets/proyecto/modelado/validacion_proyecto_pliegues.csv): cada pliegue, fechas, tamaños, MAE y costo asimétrico.
+- [validacion_proyecto_resumen.csv](../../psets/proyecto/modelado/validacion_proyecto_resumen.csv): promedios y desviaciones por esquema y modelo.
 
 Se usan tres pliegues por esquema y los mismos hiperparámetros del bosque y la red de la sesión pasada. Se comparan únicamente sobre el bloque de entrenamiento original (337.120 filas); las 84.448 filas del período de prueba desde 2025-08-17 quedan fuera de esta validación. La preparación se ajusta dentro de cada pliegue.
 
@@ -156,4 +156,4 @@ El MAE trata igual una emergencia sobreestimada y una subestimada. La nueva mét
 
 La app de taxis usa dos modelos: uno estima la tarifa antes de pedir el viaje, otro decide si un pago es fraude. ¿Alguno de los dos se podría calcular una vez por noche para todos los casos posibles? ¿Cuál tiene que responder en el momento, y en cuánto tiempo?
 
-_(tu respuesta)_
+La tarifa para reservas ya programadas puede puntuarse en batch. Al pedir una tarifa para un viaje nuevo o decidir sobre un pago recién enviado, se necesita la entrada en línea.

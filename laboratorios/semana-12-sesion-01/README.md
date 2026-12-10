@@ -24,17 +24,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué distingue un sistema de predicción batch de uno online? Da un ejemplo de cada uno.**
 
-_(tu respuesta)_
+Batch genera predicciones por grupos, como tarifas de reservas de mañana. Online responde una solicitud específica, como la evaluación de un pago nuevo.
 
 **¿Qué limitación tiene el sistema batch que el online resuelve, y qué cuesta resolverla?**
 
-_(tu respuesta)_
+Batch depende de que la entrada ya exista cuando se calcula el lote. Online gana oportunidad a cambio de un servicio con disponibilidad y latencia controladas.
 
 ## Pregunta de apertura
 
 La app de taxis usa dos modelos: uno estima la tarifa antes de pedir el viaje, otro decide si un pago es fraude. ¿Alguno de los dos se podría calcular una vez por noche para todos los casos posibles? ¿Cuál tiene que responder en el momento, y en cuánto tiempo?
 
-_(tu respuesta)_
+La tarifa de viajes programados se puede preparar en lote. El fraude en el momento del pago necesita variables de la transacción que acaba de llegar.
 
 ## Ejercicio 1: la tarifa de los viajes programados, por lotes
 
@@ -50,37 +50,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `predecir_lote.py` escribe una tabla con una sola columna, y `pytest` dice `1 failed, 2 passed`. ¿Cómo pueden pasar dos pruebas si el script no estima ninguna tarifa?
 
-_(tu respuesta)_
+Las funciones de prueba incompletas podían pasar sin comprobar el contrato. La que sí revisaba la salida detectó la columna faltante.
 
 **Respuesta 2 (TODO 1 y 2):** 4 de los 60 viajes no tienen pasajeros y 2 no tienen método de pago. ¿Esperas que el script falle en esos viajes, que los salte, o que les estime una tarifa? ¿Por qué?
 
-_(tu respuesta)_
+El pipeline utiliza la imputación ajustada con el entrenamiento. Los 60 viajes pueden recibir una tarifa aunque falten pasajeros o método de pago.
 
 **Respuesta 3 (TODO 3):** todas las filas de la tabla llevan la misma `version_modelo`. ¿Para qué guardarla en cada fila?
 
-_(tu respuesta)_
+Cada fila conserva trazabilidad si se mezcla con salidas de otro día o se vuelve a ejecutar con otro modelo.
 
 **Respuesta 4 (TODO 4 y 5):** antes de escribir las dos pruebas, ¿qué cambio en `predecir_lote.py` haría fallar la del `TODO 4`? ¿Y la del `TODO 5`?
 
-_(tu respuesta)_
+La prueba 4 detecta perder filas o columnas del contrato. La prueba 5 detecta cambiar el cálculo o clasificación esperada de las features de tiempo y zona.
 
 **Lo que mostró el lote:**
 
-_(anota la versión del modelo, la tarifa más baja, la más alta, y qué tarifa recibieron los viajes sin pasajeros)_
+El lote contiene 60 filas de la versión `3154797e1ba6`, con tarifas de 4,67 a 70,26. Las cuatro filas sin pasajeros recibieron tarifas de 33,94, 29,88, 25,80 y 17,58. [CSV del lote](./starter/ejercicio1/tarifas_estimadas.csv)
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Batch encaja si la lista de casos existe antes de que el resultado sea requerido.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: la cola de revisión de fraude
 
@@ -158,4 +158,4 @@ Después restauré el esperado correcto, 2,0, y subí la corrección. La [ejecuc
 
 Hoy la app lee las tarifas de una tabla calculada de noche. Pero cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+La app necesita un servicio que reciba los datos del viaje nuevo, prepare las features y devuelva la tarifa de ese caso.

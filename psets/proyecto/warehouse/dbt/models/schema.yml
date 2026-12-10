@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: stg_emergencias
+    columns:
+      - name: id_canton_dia
+        tests: [unique, not_null]
+  - name: marts_emergencias_mensuales
+    columns:
+      - name: mes
+        tests: [unique, not_null]

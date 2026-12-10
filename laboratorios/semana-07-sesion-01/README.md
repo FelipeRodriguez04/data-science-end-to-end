@@ -42,69 +42,71 @@ Cada etapa debe entregar exactamente lo que la siguiente espera recibir, no una 
 Marca cada casilla solo después de correr el comando real, no antes.
 
 **Etapa 1, contenedor:**
-- [ ] `docker build -t <tu-imagen> .` termina sin error
-- [ ] `docker run` (con tu volumen si tu proyecto lee o escribe datos) produce el mismo resultado que correr el script sin Docker
+- [x] `docker build -t <tu-imagen> .` termina sin error
+- [x] `docker run` (con tu volumen si tu proyecto lee o escribe datos) produce el mismo resultado que correr el script sin Docker
 
 _Respuesta: ¿coincidió el resultado del contenedor con el resultado sin Docker? Si no, ¿qué diferencia encontraste?_
 
-_(tu respuesta)_
+La imagen `ecu911-ingesta:local` leyó el CSV montado y la salida coincidió byte por byte con la ingesta local.
 
 **Etapa 2, infraestructura:**
-- [ ] `docker compose up -d` (o `terraform apply`) levanta tu base de datos sin error
-- [ ] el contenedor de ingesta de tu proyecto se conecta usando el nombre del servicio, no `localhost`
+- [x] `docker compose up -d` (o `terraform apply`) levanta tu base de datos sin error
+- [x] el contenedor de ingesta de tu proyecto se conecta usando el nombre del servicio, no `localhost`
 
 _Respuesta: ¿qué le pasó a tu ingesta en el primer intento de conexión, antes del reintento?_
 
-_(tu respuesta)_
+Compose esperó a que la base estuviera saludable. La ingesta se conectó a `postgres` por nombre de servicio y registró la huella de la instantánea en `instantaneas_ingesta`.
 
 **Etapa 3, orquestación:**
-- [ ] tu flow de Kestra ejecuta sin error, con el tag de imagen actual de la Etapa 1
-- [ ] si forzaste una falla, el reintento configurado la resolvió
+- [x] tu flow de Kestra ejecuta sin error, con el tag de imagen actual de la Etapa 1
+- El retry quedó configurado. El flow del proyecto completó al primer intento y el ejercicio de clima sí recuperó fallas simuladas.
 
 _Respuesta: si reconstruiste tu imagen de Docker después de crear el flow, ¿tuviste que actualizar algo en el flow para que usara la versión nueva?_
 
-_(tu respuesta)_
+El flow ejecutó `ecu911-ingesta:local` con `pullPolicy: NEVER`, guardó `emergencias.csv` como resultado y descargué ese archivo para la limpieza. Se conserva la etiqueta local al reconstruir la imagen.
 
 **Etapa 4, calidad:**
-- [ ] cada decisión de limpieza de tu notebook de diagnóstico está en tu script de limpieza, y el script corre de principio a fin con `python3`, sin abrir el notebook
-- [ ] tu script de limpieza corre sobre el archivo real acumulado por tu pipeline orquestado, no sobre el dataset de ejemplo de esa sesión
-- [ ] el archivo limpio que produce es el que vas a cargar en la Etapa 5, con el mismo nombre y ruta que usa el script de esa etapa
+- [x] cada decisión de limpieza de tu notebook de diagnóstico está en tu script de limpieza, y el script corre de principio a fin con `python3`, sin abrir el notebook
+- [x] tu script de limpieza corre sobre el archivo real acumulado por tu pipeline orquestado, no sobre el dataset de ejemplo de esa sesión
+- [x] el archivo limpio que produce es el que vas a cargar en la Etapa 5, con el mismo nombre y ruta que usa el script de esa etapa
 
 _Respuesta: ¿cuántos duplicados o valores mal tipados encontraste esta vez, corriendo contra tu histórico ya acumulado?_
 
-_(tu respuesta)_
+La instantánea agregada contenía 422.912 filas. El diagnóstico encontró cero duplicados exactos, fechas inválidas, códigos de cantón inválidos y conteos inválidos.
 
 **Etapa 5, warehouse:**
-- [ ] tu script de carga apunta al archivo LIMPIO (Etapa 4), no al crudo
-- [ ] la cuenta de filas en el warehouse coincide con la cuenta de filas de tu archivo limpio
+- [x] tu script de carga apunta al archivo LIMPIO (Etapa 4), no al crudo
+- [x] la cuenta de filas en el warehouse coincide con la cuenta de filas de tu archivo limpio
 
 _Respuesta: ¿coincidieron las dos cuentas? Si no, ¿en qué paso se perdieron o se duplicaron filas?_
 
-_(tu respuesta)_
+El CSV limpio y `raw_emergencias` tenían 422.912 filas.
 
 **Etapa 6, modelado con dbt:**
-- [ ] `dbt debug --profiles-dir .` confirma la conexión al mismo archivo `.duckdb` de la Etapa 5
-- [ ] `dbt run --profiles-dir .` y `dbt test --profiles-dir .` terminan sin error
+- [x] `dbt debug --profiles-dir .` confirma la conexión al mismo archivo `.duckdb` de la Etapa 5
+- [x] `dbt run --profiles-dir .` y `dbt test --profiles-dir .` terminan sin error
 
 _Respuesta: ¿qué ruta tenía tu `profiles.yml`, y era relativa a la carpeta desde donde corriste el comando?_
 
-_(tu respuesta)_
+El perfil apunta a `../ecu911.duckdb` desde `psets/proyecto/warehouse/dbt/`. dbt construyó tres modelos y pasaron cuatro pruebas.
 
 **Etapa 7, batch con Spark:**
-- [ ] tu job de Spark lee el mismo archivo limpio de la Etapa 4
-- [ ] el resultado agregado coincide con el que ya conocías de dbt o de pandas sobre el mismo dato
+- [x] tu job de Spark lee el mismo archivo limpio de la Etapa 4
+- [x] el resultado agregado coincide con el que ya conocías de dbt o de pandas sobre el mismo dato
 
 _Respuesta: ¿coincidió el número? Si no coincidió, ¿la diferencia viene de un archivo de entrada distinto, o de una transformación distinta?_
 
-_(tu respuesta)_
+Spark leyó el CSV limpio usado por DuckDB y los 62 totales mensuales coincidieron con pandas.
 
 **Etapa 8, streaming (opcional):**
-- [ ] si tu proyecto justifica reaccionar en tiempo real, tu productor y consumidor corren contra el broker de Redpanda de la Semana 6, Sesión 2
-- [ ] si tu proyecto no lo justifica, escribiste por qué no (repite el criterio de la Semana 6, Sesión 2: ¿la decisión pierde valor con datos de horas de antigüedad?)
+- Para la demostración de streaming, se verificó un evento en Redpanda en la Semana 6.
+- [x] si tu proyecto no lo justifica, escribiste por qué no (repite el criterio de la Semana 6, Sesión 2: ¿la decisión pierde valor con datos de horas de antigüedad?)
 
 _Respuesta:_
 
-_(tu respuesta)_
+Se eligió batch para planificación de capacidad. Los datos llegan por bloques y se usan para decisiones a varios días. La práctica de Redpanda sí verificó un cierre simulado, en la sesión anterior.
+
+[Comandos de reproducción del pipeline de ECU911](../../psets/proyecto/README.md#cómo-correr-el-pipeline-de-datos).
 
 ## Antes de la próxima sesión
 

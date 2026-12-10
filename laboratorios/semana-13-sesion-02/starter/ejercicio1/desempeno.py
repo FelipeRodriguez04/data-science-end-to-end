@@ -4,6 +4,7 @@ la tarifa que se cobro, y calcula el error por semana.
     python desempeno.py
 """
 
+import json
 import os
 import sys
 
@@ -17,11 +18,17 @@ if not os.path.exists("predicciones.jsonl"):
 predicciones = pd.read_json("predicciones.jsonl", lines=True)
 cobros = pd.read_csv("cobros.csv")
 
-# TODO 4: une predicciones y cobros por id_prediccion (pd.merge), calcula el
-# error absoluto de cada viaje, agrega la columna "semana" con el lunes de
-# la semana del viaje (fecha_hora_inicio.dt.to_period("W").dt.start_time.dt.date),
-# y agrupa por semana: "viajes" (cuantos) y "mae" (el promedio del error).
-por_semana = pd.DataFrame(columns=["viajes", "mae"])
+viajes = predicciones.merge(cobros, on="id_prediccion", validate="one_to_one")
+viajes["error"] = (viajes["tarifa_estimada"] - viajes["tarifa_cobrada"]).abs()
+fecha = viajes.get("fecha_hora_inicio", pd.Series(index=viajes.index, dtype="object"))
+if "request_data" in viajes:
+    fechas_anteriores = viajes["request_data"].dropna().map(
+        lambda datos: json.loads(datos)["fecha_hora_inicio"]
+    )
+    fecha = fecha.fillna(fechas_anteriores)
+inicio = pd.to_datetime(fecha)
+viajes["semana"] = inicio.dt.to_period("W").dt.start_time.dt.date
+por_semana = viajes.groupby("semana").agg(viajes=("error", "size"), mae=("error", "mean"))
 
 por_semana["veces_la_referencia"] = (por_semana["mae"] / MAE_REFERENCIA).round(2)
 print(por_semana.to_string())

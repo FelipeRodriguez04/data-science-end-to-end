@@ -18,17 +18,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es un ensamblaje, y en qué se diferencian bagging y boosting en la forma de combinar sus modelos?**
 
-_(tu respuesta)_
+Bagging ajusta varios modelos y los combina. Boosting ajusta modelos sucesivos para corregir errores anteriores.
 
 **¿Por qué un promedio de muchos árboles puede equivocarse menos que el mejor de esos árboles por separado?**
 
-_(tu respuesta)_
+Promediar árboles con errores poco correlacionados reduce la varianza.
 
 ## Pregunta de apertura
 
 Ya tienes los datos listos para entrenar. Si entrenas dos modelos sobre el mismo conjunto y uno da un error mucho menor en entrenamiento que en prueba, ¿qué le está pasando?
 
-_(tu respuesta)_
+La brecha indica posible sobreajuste. Consultaría el error fuera de muestra.
 
 ## Ejercicio 1: línea base, un árbol y un bosque
 
@@ -36,33 +36,33 @@ Notebook: [`starter/ejercicio1_linea_base_y_ensamblaje.ipynb`](./starter/ejercic
 
 **Respuesta 1 (TODO 1):** la línea base predice siempre la mediana de la tarifa. ¿Cuánto esperas que se equivoque en promedio? ¿Para qué sirve un modelo que no usa ninguna columna?
 
-_(tu respuesta)_
+La mediana es una referencia para saber cuánto gana el modelo con features. Obtuvo MAE de 12,5308 en prueba.
 
 **Respuesta 2 (TODO 2):** un árbol sin límite puede seguir partiendo los datos hasta dejar un viaje por hoja. ¿Qué error esperas en entrenamiento, y qué esperas en prueba?
 
-_(tu respuesta)_
+Esperaba error casi nulo al entrenar y más alto en prueba por memorización.
 
 **Respuesta 3 (TODO 3 y 4):** ¿qué esperas que pase con la brecha entre entrenamiento y prueba al limitar la profundidad? ¿Y con 200 árboles promediados?
 
-_(tu respuesta)_
+Limitar profundidad redujo la brecha a 0,2630. Al promediar 200 árboles, la brecha bajó frente al árbol sin límite.
 
 **Lo que confirmó la tabla, TODO por TODO:**
 
-_(anota el error en entrenamiento, en prueba y la brecha de cada modelo)_
+MAE de prueba de 12,5308 para la mediana, 1,7017 para el árbol libre, 1,2728 para el árbol limitado y 1,2989 para el bosque. El [CSV de métricas](./starter/resultados_ejercicio1.csv) incluye el MAE en entrenamiento y las brechas.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Comparar con la misma preparación y división hace que la diferencia se pueda atribuir al modelo.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: regularizar una regresión que se sobreajusta
 
@@ -70,19 +70,19 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_regularizacion.ipynb`](./starte
 
 **Respuesta 1:** ¿cuántas columnas recibe la regresión con interacciones de grado 3, y cuántas filas de entrenamiento hay? ¿Qué tiene que ver esa comparación con el error en prueba que obtuviste?
 
-_(tu respuesta)_
+3.275 columnas para 2.380 filas. Muchas interacciones hacen que la regresión libre sea inestable.
 
 **Respuesta 2:** ¿qué cambió entre `lineal grado 3` y `ridge grado 3` en el error de entrenamiento, y qué cambió en el de prueba? ¿Por qué Ridge empeora un poco en entrenamiento?
 
-_(tu respuesta)_
+Ridge aumenta el MAE en entrenamiento a 1,0272 y reduce el de prueba a 1,3209 al limitar coeficientes grandes.
 
 **Respuesta 3:** ¿qué modelo quedó mejor en prueba? ¿Cuánto mejor que la línea base?
 
-_(tu respuesta)_
+Gradient boosting baja de 12,5308 a 1,2754, aproximadamente 89,8 %.
 
 **Si terminas antes:** la brecha de la línea base es negativa (se equivoca menos en prueba que en entrenamiento). ¿Cómo puede pasar eso con un modelo que no aprende nada?
 
-_(tu respuesta)_
+Por variación muestral, las tarifas de prueba pueden quedar más cerca de la mediana que las de entrenamiento.
 
 ## Ejercicio 3: los primeros modelos de tu proyecto
 
@@ -116,6 +116,8 @@ las etiquetas de entrenamiento ocurran antes del corte del 2025-08-17.
 Cada modelo ajusta la preparación exclusivamente con entrenamiento.
 
 ### Entregable 1: `modelos_proyecto.ipynb`
+
+[Notebook del proyecto](../../psets/proyecto/modelado/modelos_proyecto.ipynb).
 
 Un notebook, en la misma carpeta que tu `pipeline_proyecto.py` (`psets/proyecto/modelado/`), que importe de ahí la preparación y la división (`from pipeline_proyecto import cargar_y_dividir, construir_preparacion`) en vez de copiarlas, y que entrene:
 
@@ -187,4 +189,4 @@ otro objetivo y requeriría construir sus umbrales solo con entrenamiento.
 
 Para estimar la tarifa de un viaje, podrías entrenar un ensamblaje, entrenar una red neuronal o escribirle a un LLM los datos del viaje y pedirle un número. ¿Qué tendrías que medir de cada opción, además del error, para decidir cuál usar en la app de taxis?
 
-_(tu respuesta)_
+Compararía MAE, latencia, costo, reproducibilidad y explicabilidad sobre las mismas filas.

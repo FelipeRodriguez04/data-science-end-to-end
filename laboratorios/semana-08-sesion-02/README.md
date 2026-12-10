@@ -22,17 +22,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué preguntas responde la exploración de datos antes de entrenar cualquier modelo?**
 
-_(tu respuesta)_
+Identifica faltantes, tipos, distribuciones y relaciones que conviene verificar antes de entrenar.
 
 **El artículo distingue la exploración de una sola variable de la exploración de la relación entre dos. ¿Qué herramienta propone para cada una?**
 
-_(tu respuesta)_
+Un histograma o boxplot sirve para una variable y un gráfico de dispersión para dos variables numéricas.
 
 ## Pregunta de apertura
 
 Entrenas un modelo que predice la tarifa de un viaje en taxi. Sin que lo sepas, 15 de los 3000 viajes tienen una tarifa de 999.99 por un error de captura. ¿Qué le pasa al modelo? ¿Lo notarías mirando solo su resultado final?
 
-_(tu respuesta)_
+Las tarifas erróneas pueden dominar la pérdida y distorsionar la evaluación. Hay que verificar su origen.
 
 ## Ejercicio 1: resumen, distribución y atípicos
 
@@ -40,33 +40,33 @@ Notebook: [`starter/ejercicio1_explorar.ipynb`](./starter/ejercicio1_explorar.ip
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** en `describe()`, ¿qué dos valores de la tabla te harían sospechar de un error sin necesidad de graficar nada?
 
-_(tu respuesta)_
+La tarifa de 999,99 y la duración mínima negativa.
 
 **Respuesta 2 (TODO 2):** mira el histograma después del TODO 2. ¿Por qué casi todo el histograma queda comprimido a la izquierda?
 
-_(tu respuesta)_
+El máximo alto extiende el eje. Las tarifas habituales quedan en la parte izquierda.
 
 **Respuesta 3 (TODO 3 y 4):** la regla del IQR marca más de 300 viajes con tarifa atípica. ¿Esperas que todos sean errores? ¿Cómo lo averiguarías?
 
-_(tu respuesta)_
+Un atípico puede ser una tarifa legítima. Revisaría las rutas y las reglas de cobro.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota el límite superior, cuántos atípicos marcó y cómo se reparten)_
+Se encontraron 15 tarifas de 999,99 y 10 duraciones negativas. El notebook registra el límite del IQR, el total de atípicos y el recuento de tarifas válidas de 70.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Un atípico estadístico requiere una comprobación del dato antes de eliminarlo.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: relaciones entre variables
 
@@ -74,15 +74,15 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_relaciones.ipynb`](./starter/ej
 
 **Hallazgo 1: qué muestra el gráfico de distancia contra tarifa, además de la tendencia general.**
 
-_(tu hallazgo, con el número que lo confirma)_
+Hay una franja de 300 viajes con tarifa de 70, compatible con la tarifa fija de JFK.
 
 **Hallazgo 2: qué pasa con la propina según el método de pago, y si crees que describe a los pasajeros o al sistema que registra los datos.**
 
-_(tu hallazgo, con el número que lo confirma)_
+El resumen muestra que en efectivo queda propina en cero. La diferencia describe sobre todo el sistema de captura.
 
 **Hallazgo 3: la duración tiene una correlación con la tarifa tan alta como la distancia. Si el modelo tiene que estimar la tarifa en el momento en que alguien pide el taxi, ¿puede usar la duración?**
 
-_(tu respuesta)_
+La duración real aún no existe al solicitar el viaje. Podría usarse una estimación obtenida en ese momento.
 
 ## Ejercicio 3: explora el dataset de tu proyecto
 
@@ -102,7 +102,7 @@ En el paso 5 del notebook, para cada hallazgo: una celda de código con el núme
 
 **Ruta de tu notebook de exploración en tu fork:**
 
-_(tu respuesta)_
+[Notebook de EDA de ECU911](../../psets/proyecto/modelado/explorar_proyecto.ipynb).
 
 ## Antes de la próxima sesión
 
@@ -110,4 +110,4 @@ _(tu respuesta)_
 
 La tarifa fija de JFK y la hora del día no existen como columnas del dataset de taxis. ¿Cómo le darías esa información a un modelo?
 
-_(tu respuesta)_
+Crearía una bandera JFK–Manhattan y codificaría la hora con seno y coseno en un ciclo de 24 horas.

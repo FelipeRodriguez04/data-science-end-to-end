@@ -22,17 +22,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué gana un sistema al procesar eventos uno por uno o en microlotes, frente a esperar y procesarlos todos juntos?**
 
-_(tu respuesta)_
+Permite reaccionar antes de que termine el período del lote.
 
 **El artículo advierte que streaming no es gratis: agrega complejidad operativa real. ¿Qué tipo de complejidad menciona, comparado con un job de batch?**
 
-_(tu respuesta)_
+Hay que administrar el broker, los offsets y la recuperación de particiones, así como duplicados y eventos tardíos.
 
 ## Caso de apertura
 
 Un compañero de clase construye un sistema de recomendación de productos y quiere que se actualice apenas un cliente hace clic en algo. Otro construye un modelo que predice el precio de una casa a partir de datos que se publican una vez al mes. ¿Cuál de los dos proyectos se beneficia de procesar los datos en tiempo real, y cuál no gana nada haciéndolo?
 
-_(tu respuesta)_
+El recomendador se beneficia del clic reciente. La valoración puede correr después de publicar el lote mensual.
 
 ## Ejercicio 1: producir y consumir pedidos
 
@@ -46,37 +46,37 @@ python3 ejercicio1_consumidor.py
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** el productor imprimió los 10 eventos y el consumidor no recibió ninguno. ¿Qué le falta al productor?
 
-_(tu respuesta)_
+Falta llamar a `send` para publicar en el tópico. Imprimir el objeto solo lo muestra en la terminal.
 
 **Respuesta 2 (TODO 2):** con el TODO 1 resuelto, el consumidor sigue sin recibir nada si lo corres después del productor, pero sí los recibe si ya estaba corriendo cuando el productor publicó. ¿Por qué?
 
-_(tu respuesta)_
+El consumidor iniciado en `latest` espera eventos nuevos cuando no tiene un offset guardado. Con `earliest` puede leer los publicados antes.
 
 **Respuesta 3 (TODO 3):** ahora el consumidor imprime `b'{"id_pedido": 1, ...}'`. ¿Qué dos pasos de `serializar_evento` tiene que deshacer `deserializar_evento`, y en qué orden?
 
-_(tu respuesta)_
+Primero se decodifican los bytes en UTF-8. Después `json.loads` reconstruye el diccionario.
 
 **Respuesta 4 (TODO 4):** si corres el consumidor una segunda vez, ¿vuelve a mostrar los 10 eventos? Y si corres el productor otra vez, ¿el tópico queda con 10 o con 20?
 
-_(tu respuesta)_
+Como el consumidor no fija un grupo, relee los diez. Volver a publicar agrega diez eventos al tópico.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota el resumen final después de cada corrida)_
+El productor publicó diez pedidos. El consumidor contó hogar 4, ropa 3 y electrónica 3.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Los consumidores independientes pueden leer cada uno el flujo completo. Los miembros del mismo grupo se reparten las particiones.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Queda documentado el razonamiento individual.
 
 ## Ejercicio 2: alertas de temperatura
 
@@ -89,15 +89,15 @@ python3 ejercicio2_consumidor.py
 
 **Respuesta 1:** ¿cuántas alertas aparecieron, de qué sensor, y en qué momento las imprimió el consumidor: al final, o a medida que llegaba cada lectura?
 
-_(tu respuesta)_
+Dos alertas del sensor techo, a 31,5 y 33,0 grados, emitidas al consumir cada lectura.
 
 **Respuesta 2:** si el productor corriera todo el día enviando una lectura por minuto, ¿en qué cambiaría tu consumidor? ¿Seguiría teniendo sentido `consumer_timeout_ms`?
 
-_(tu respuesta)_
+Dejaría activo el consumidor sin un timeout de inactividad de diez segundos, porque llegan eventos cada minuto.
 
 **Si terminas antes:** abre dos terminales y corre el consumidor del Ejercicio 2 en las dos al mismo tiempo, y después el productor. ¿Las dos reciben las 8 lecturas, o se las reparten? Compáralo con tu voto del ConcepTest.
 
-_(tu respuesta)_
+Ambos consumidores de la práctica pueden recibir las ocho lecturas porque se ejecutan sin un grupo compartido.
 
 ## Ejercicio 3: tu propio proyecto, ¿streaming o batch?
 
@@ -107,17 +107,17 @@ Aplica las dos preguntas que decidieron el caso de apertura a tu propio proyecto
 
 ¿La decisión que tu proyecto habilita pierde valor si se toma con datos de hace una hora, un día o una semana? ¿Los datos de tu proyecto llegan de forma continua e impredecible, o en bloques ya definidos?
 
-_(tus respuestas, y tu conclusión: streaming o batch)_
+ECU911 publica datos en bloques y la decisión de capacidad usa horizontes de varios días. Para esa decisión elijo batch.
 
 ### Paso 2: escribe tu productor (7 minutos)
 
 Reemplaza el tópico y los eventos de ejemplo por al menos un evento representativo de tu propio proyecto.
 
-_(tu tópico, y los eventos que publicaste)_
+El [productor de ECU911](../../psets/proyecto/procesamiento/productor.py) publicó un cierre simulado en `ecu911-cierre-diario`.
 
 ### Paso 3: escribe tu consumidor y confirma que recibe lo publicado (8 minutos)
 
-_(qué mostró tu consumidor al correrlo)_
+El [consumidor de ECU911](../../psets/proyecto/procesamiento/consumidor.py) leyó el cierre del 5 de noviembre de 2026 para el cantón `0101`, con 12 emergencias.
 
 ## Al terminar
 
@@ -135,4 +135,4 @@ Ya decidiste si tu proyecto necesita streaming, y produjiste/consumiste tu prime
 
 Pregunta: llevas cuatro semanas construyendo piezas sueltas del pipeline de tu proyecto (contenedor, infraestructura, orquestación, calidad, warehouse, modelado, batch, streaming). ¿Qué falta para que todas esas piezas corran juntas, de principio a fin, sin que tengas que ejecutarlas una por una a mano?
 
-_(tu respuesta)_
+Encadenar las tareas con rutas y contratos explícitos y verificar el recorrido completo.

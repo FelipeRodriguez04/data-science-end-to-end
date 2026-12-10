@@ -12,11 +12,11 @@ Antes de la sesión, responde por tu cuenta a partir de la lectura previa:
 
 **¿Qué es el ORA Score y qué dos probabilidades combina?**
 
-_(tu respuesta)_
+Combina la probabilidad de viabilidad técnica y la probabilidad de éxito comercial u operativo bajo el supuesto de que la solución funciona.
 
 **¿Por qué evaluar solo la viabilidad técnica no alcanza para aprobar un proyecto?**
 
-_(tu respuesta)_
+También deben existir un responsable, una acción viable y un beneficio que supere el costo de usar el sistema.
 
 ## Ejercicio 1: un filtro de spam
 
@@ -24,15 +24,15 @@ Enunciado: un servicio de correo quiere reducir el spam que llega a la bandeja d
 
 **Respuesta 1, antes de ver la solución:** con lo que sabes de viabilidad técnica y de negocio, ¿qué predicción y qué datos usarías aquí?
 
-_(tu respuesta)_
+Estimaría la probabilidad de spam con ejemplos etiquetados y señales del encabezado y del texto disponibles al recibir el mensaje.
 
 **Respuesta 2:** aunque este proyecto parece sencillo y viable, ¿qué riesgo le pondrías?
 
-_(tu respuesta)_
+Los falsos positivos pueden ocultar correos legítimos. También pueden cambiar los patrones de las campañas.
 
 **La formulación completa, tal como la resuelvo yo:**
 
-_(anota aquí la viabilidad técnica, la viabilidad de negocio y los dos riesgos, mientras se revisan en clase)_
+Hay datos históricos aprovechables y una acción directa, filtrar o enviar a cuarentena. Validaría con usuarios y vigilaría etiquetas erróneas y cambios en las campañas.
 
 ## Ejercicio 2: una cadena de clínicas dentales
 
@@ -40,33 +40,33 @@ Enunciado: una cadena de clínicas dentales quiere que un sistema recomiende aut
 
 **Respuesta 1, antes de ver la solución:** comparado con el filtro de spam del Ejercicio 1, ¿qué esperas que sea más difícil de conseguir en este caso?
 
-_(tu respuesta)_
+Historias clínicas representativas y etiquetas revisadas por profesionales, con consentimiento, criterios de tratamiento y resultados comparables.
 
 **Respuesta 2:** ¿qué podría salir mal con la forma en que se entrenó este sistema, si solo se probó en una sucursal?
 
-_(tu respuesta)_
+La sucursal puede atender pacientes o usar protocolos distintos. Mediría resultados separando sucursales antes de confiar en el sistema en otra clínica.
 
 **La formulación completa, tal como la resuelvo yo:**
 
-_(anota aquí la viabilidad técnica, la viabilidad de negocio y los dos riesgos, mientras se revisan en clase)_
+Evaluaría si se puede generalizar con datos de varias sucursales. El profesional conserva la decisión. Los riesgos principales son trasladar sesgos de la primera sucursal y confundir lo que se indicó con lo que era adecuado.
 
 ## Durante la discusión socrática: el caso IBM Watson for Oncology y Stitch Fix
 
 **Pregunta de apertura:** ¿a cuál de los dos casos (Watson o Stitch Fix) se parece más el riesgo de generalización que identificaste en el Ejercicio 2?
 
-_(tu respuesta)_
+Se parece a Watson por la dificultad de generalizar recomendaciones clínicas a pacientes y prácticas distintos.
 
 **Tu voto** (A, B, C o D):
 
-_(tu voto)_
+Respuesta individual de repaso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Una evaluación interna solo describe el contexto probado. Para el despliegue hacen falta validación externa y responsables de la decisión.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Actividad de discusión en clase. Dejé por escrito el razonamiento individual.
 
 ## Ejercicio 3: tu propio proyecto
 
@@ -80,7 +80,7 @@ Hazle a tu compañero, sobre su proyecto, exactamente esta pregunta, y anota lo 
 
 Respuesta de tu compañero sobre tu proyecto:
 
-_(anota aquí, con la mayor especificidad posible: qué supuesto se rompió, no una razón genérica)_
+Premortem individual. El pronóstico llegó tarde porque los datos se publicaron después de cerrar los turnos que pretendía ayudar a planificar.
 
 ### Paso 2: Canvas de Viabilidad y Riesgos (6 minutos, individual)
 
@@ -92,7 +92,9 @@ Incluye al menos dos riesgos, cada uno con el supuesto concreto que rompe (no un
 
 Intercambia tu canvas con tu pareja. Anota una pregunta o una duda sobre el suyo:
 
-_(tu pregunta)_
+Pregunta para el intercambio. ¿Cómo probarías que tu equipo puede cambiar una decisión antes de que pierda valor?
+
+[Entrega individual de Felipe Rodríguez](./canvas-felipe-rodriguez.md).
 
 ## Antes de la próxima sesión
 
@@ -100,4 +102,4 @@ El Canvas que llenaste hoy es la base directa del **PSet 1: Propuesta del proyec
 
 Pregunta: si tu proyecto es viable y ya conoces sus riesgos principales, ¿por qué un notebook que funciona perfecto en mi laptop podría fallar por completo en la tuya?
 
-_(tu respuesta)_
+El notebook depende de versiones, rutas, datos y bibliotecas del sistema. Un entorno reproducible fija esas piezas y permite repetir la ejecución en otra máquina.
