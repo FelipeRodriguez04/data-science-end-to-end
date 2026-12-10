@@ -78,13 +78,13 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_tres_soluciones.ipynb`](./start
 
 | | Error en los 20 viajes | Costo de entrenar | Costo de 10 000 viajes al mes | ¿Puedes explicar una predicción? |
 |---|---|---|---|---|
-| Gradient boosting | 0,8957 | 0,13 s | Cómputo local | Importancias globales. |
-| Red neuronal | 0,9637 | 1,17 s | Cómputo local | Requiere un análisis local. |
+| Gradient boosting | 0,8957 | 0,14 s | Cómputo local | Importancias globales. |
+| Red neuronal | 0,9637 | 0,96 s | Cómputo local | Requiere un análisis local. |
 | GPT-6.1 Sol medium | 1,2525 | Sin entrenamiento local | USD 0,7255 de entrada estimados | La explicación generada requiere verificación. |
 
 **Respuesta 2:** corre el mismo prompt otra vez, en una conversación nueva. ¿Te dio los mismos 20 números? ¿Qué problema le trae eso a una app que le cobra al pasajero?
 
-El repositorio conserva una respuesta de 20 valores para este prompt. Una segunda conversación permite comprobar la repetibilidad, que importa si la estimación afecta al cobro.
+Repetí el mismo prompt en una sesión nueva de Codex, con GPT-6.1 Sol y razonamiento medio. Coincidieron **3 de las 20 tarifas**. El MAE pasó de **1,2525 a 3,9135 dólares** en los mismos viajes. La mayor diferencia fue de **61,80 dólares** en un trayecto de **1,01 km dentro de JFK**, estimado primero en 8,20 y luego en 70,00. Las dos estimaciones del mismo trayecto podrían producir cobros distintos. [Primera respuesta](./starter/respuestas_llm.txt) · [Segunda respuesta](./starter/respuestas_llm_segunda_corrida.txt)
 
 **Respuesta 3:** busca en tus 20 respuestas la peor predicción del LLM. ¿Qué tiene de particular ese viaje? ¿Lo habría aprendido el ensamblaje con las 2380 filas de entrenamiento?
 
@@ -151,8 +151,8 @@ Una tabla con las tres opciones (métrica, costo, explicabilidad) y un párrafo 
 
 | Opción | MAE en toda la prueba | MAE en las mismas 10 filas | Entrenamiento | Costo de uso | Explicabilidad |
 | --- | ---: | ---: | --- | --- | --- |
-| Bosque regularizado | 5,6328 | 6,0975 | 95,11 s | Cómputo local; tarifa monetaria no medida | Permite medir importancias globales de las features; una explicación individual requiere análisis adicional. |
-| Red neuronal | 5,9472 | 7,8242 | 11,80 s; 15.105 parámetros | Cómputo local; tarifa monetaria no medida | Los pesos no dan una explicación directa de cada predicción. |
+| Bosque regularizado | 5,6328 | 6,0975 | 58,73 s | Cómputo local; tarifa monetaria no medida | Permite medir importancias globales de las features; una explicación individual requiere análisis adicional. |
+| Red neuronal | 5,9472 | 7,8242 | 10,59 s; 15.105 parámetros | Cómputo local; tarifa monetaria no medida | Los pesos no dan una explicación directa de cada predicción. |
 | LLM GPT-6.1 Sol medium | No evaluado en toda la prueba | 5,1000 | Sin entrenamiento local | USD 2,099 de entrada estimados por 10.000 predicciones | Una explicación textual del LLM no demuestra qué determinó su número. |
 
 La red terminó tras 61 iteraciones mediante parada temprana. Los tiempos
@@ -172,7 +172,7 @@ Su MAE se calculó sobre las mismas 10 filas y en el mismo orden que los otros m
 Para esta práctica elegiría el bosque: su MAE de 5,6328
 es menor que el 5,9472 de la red, una reducción de aproximadamente 5,29%,
 y permite examinar las importancias globales de las variables. La red se
-entrenó más rápido (11,80 s frente a 95,11 s), por lo que sería una alternativa
+entrenó más rápido (10,59 s frente a 58,73 s), por lo que sería una alternativa
 si el tiempo de reentrenamiento fuera prioritario. En las 10 filas ganó
 el LLM con MAE de 5,1000, frente a 6,0975 del bosque y 7,8242 de la red.
 Ese resultado favorece al LLM en esta muestra, pero 10 casos no permiten

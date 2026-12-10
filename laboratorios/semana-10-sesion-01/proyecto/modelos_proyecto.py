@@ -9,7 +9,6 @@ import runpy
 import time
 
 import pandas as pd
-from sklearn.base import clone
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
@@ -17,17 +16,9 @@ from sklearn.metrics import mean_absolute_error
 from sklearn.pipeline import Pipeline
 
 
-def main():
+def evaluar_modelos(particiones, construir_preparacion):
     carpeta = Path(__file__).resolve().parent
-    # El script original construye las features y separa fechas completas,
-    # con tres días de separación para no mezclar etiquetas de train y test.
-    ruta_pipeline = (
-        carpeta.parents[1] / "semana-09-sesion-02"
-        / "plantilla-pipeline" / "pipeline_proyecto.py"
-    )
-    proyecto = runpy.run_path(str(ruta_pipeline))
-    X_ent, X_prueba = proyecto["X_ent"], proyecto["X_prueba"]
-    y_ent, y_prueba = proyecto["y_ent"], proyecto["y_prueba"]
+    X_ent, X_prueba, y_ent, y_prueba = particiones
 
     modelos = [
         ("linea base mediana", DummyRegressor(strategy="median")),
@@ -41,10 +32,9 @@ def main():
     ]
     resultados = []
     for nombre, modelo in modelos:
-        # clone elimina los parámetros aprendidos por el pipeline original.
         # Cada modelo vuelve a ajustar su preparación solo con entrenamiento.
         pipeline = Pipeline([
-            ("preparar", clone(proyecto["preparacion"])),
+            ("preparar", construir_preparacion()),
             ("modelo", modelo),
         ])
         inicio = time.perf_counter()
@@ -71,7 +61,10 @@ def main():
     print(f"\nMejor modelo: {mejor['modelo']}")
     print(f"Reducción de MAE frente a la mediana: {mejora:.4f} ({100 * mejora / error_base:.2f}%)")
     print("Resultados guardados en:", salida)
+    return tabla
 
 
 if __name__ == "__main__":
-    main()
+    ruta = Path(__file__).resolve().parents[3] / "psets/proyecto/modelado/pipeline_proyecto.py"
+    proyecto = runpy.run_path(str(ruta))
+    evaluar_modelos(proyecto["cargar_y_dividir"](), proyecto["construir_preparacion"])

@@ -22,13 +22,13 @@ Desarrollar y validar un modelo con datos históricos y un conjunto reservado pa
 
 Anota, en una frase, qué implica cada fase mientras se explica:
 
-1. Formular el problema: _(tu respuesta)_
-2. Conseguir y preparar los datos: _(tu respuesta)_
-3. Construir features: _(tu respuesta)_
-4. Desarrollar y evaluar el modelo: _(tu respuesta)_
-5. Desplegar: _(tu respuesta)_
-6. Monitorear: _(tu respuesta)_
-7. Comunicar: _(tu respuesta)_
+1. Formular el problema. Definir qué decisión cambiará, quién la toma, qué resultado se predice y con qué métrica se evaluará.
+2. Conseguir y preparar los datos. Reunir datos representativos, documentar su origen y corregir problemas de calidad antes de dividirlos para evaluar.
+3. Construir features. Construir variables que representen el problema y estén disponibles en el momento de predecir.
+4. Desarrollar y evaluar el modelo. Entrenar candidatos, compararlos con una línea base y medir el error con ejemplos reservados.
+5. Desplegar. Integrar el modelo y su preparación en el proceso que solicitará predicciones, con una versión identificable.
+6. Monitorear. Medir cómo cambian los datos, el rendimiento del servicio y los errores del modelo cuando llegan los resultados reales.
+7. Comunicar. Explicar resultados, costos, limitaciones y la decisión que se necesita de la persona responsable.
 
 **¿Qué significa que el ciclo sea iterativo? Da un ejemplo de una fase que regresa a otra.**
 

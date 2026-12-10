@@ -6,15 +6,12 @@ python3 comparar_proyecto.py --solo-llm
 """
 
 import argparse
-from contextlib import redirect_stdout
-import io
 from pathlib import Path
 import runpy
 import time
 
 import numpy as np
 import pandas as pd
-from sklearn.base import clone
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
@@ -72,12 +69,17 @@ def main():
         )
         return
 
-    ruta = CARPETA.parents[1] / "semana-09-sesion-02/plantilla-pipeline/pipeline_proyecto.py"
-    with redirect_stdout(io.StringIO()):
-        proyecto = runpy.run_path(str(ruta))
-    X_ent, X_prueba = proyecto["X_ent"], proyecto["X_prueba"]
-    y_ent, y_prueba = proyecto["y_ent"], proyecto["y_prueba"]
-    datos = proyecto["datos"]
+    ruta = CARPETA.parents[2] / "psets/proyecto/modelado/pipeline_proyecto.py"
+    proyecto = runpy.run_path(str(ruta))
+    particiones = proyecto["cargar_y_dividir"]()
+    datos = proyecto["agregar_features"](pd.read_csv(
+        proyecto["RUTA_DATOS"], parse_dates=["fecha"], dtype={"cod_canton": "string"}
+    ))
+    comparar_modelos(particiones, datos, proyecto["construir_preparacion"])
+
+
+def comparar_modelos(particiones, datos, construir_preparacion):
+    X_ent, X_prueba, y_ent, y_prueba = particiones
 
     # Selección fijada antes de conocer el error. Misma muestra para todos.
     muestra = X_prueba.sample(10, random_state=7)
@@ -121,7 +123,7 @@ def main():
     ]
     resultados = []
     for nombre, modelo in modelos:
-        pipeline = Pipeline([("preparar", clone(proyecto["preparacion"])), ("modelo", modelo)])
+        pipeline = Pipeline([("preparar", construir_preparacion()), ("modelo", modelo)])
         inicio = time.perf_counter()
         with threadpool_limits(limits=2):
             pipeline.fit(X_ent, y_ent)
